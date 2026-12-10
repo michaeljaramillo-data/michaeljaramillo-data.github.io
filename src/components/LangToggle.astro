@@ -1,0 +1,19 @@
+---
+import es from '../i18n/es.json';
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['lang-toggle', className]}
+  data-lang-toggle
+  aria-label={es.lang.label}
+  data-i18n-attr="aria-label:lang.label"
+>
+  <span class="lang-toggle__es" aria-hidden="true">ES</span>
+  <span class="lang-toggle__sep" aria-hidden="true">/</span>
+  <span class="lang-toggle__en" aria-hidden="true">EN</span>
+</button>

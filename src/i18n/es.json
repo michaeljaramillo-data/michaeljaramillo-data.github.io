@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "title": "Michael Jaramillo · Analista de datos",
+    "description": "Portafolio de Michael Jaramillo, analista de datos."
+  },
+  "skip": "Saltar al contenido",
+  "lang": {
+    "short": "EN",
+    "label": "Cambiar a inglés"
+  },
+  "hero": {
+    "role": "Analista de datos.",
+    "headline": "Ordeno datos dispersos hasta que dicen algo útil.",
+    "sub": "Consultas, tableros y análisis pensados para que un equipo decida con claridad.",
+    "ctaPrimary": "Ver proyectos",
+    "ctaSecondary": "Contacto"
+  },
+  "nav": {
+    "label": "Principal",
+    "home": "Volver al inicio",
+    "projects": "Proyectos",
+    "skills": "Habilidades",
+    "about": "Sobre mí",
+    "contact": "Contacto"
+  },
+  "placeholder": "Sección en preparación."
+}

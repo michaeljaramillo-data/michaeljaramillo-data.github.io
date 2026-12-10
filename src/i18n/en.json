@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "title": "Michael Jaramillo · Data Analyst",
+    "description": "Portfolio of Michael Jaramillo, data analyst."
+  },
+  "skip": "Skip to content",
+  "lang": {
+    "short": "ES",
+    "label": "Switch to Spanish"
+  },
+  "hero": {
+    "role": "Data analyst.",
+    "headline": "I sort scattered data until it says something useful.",
+    "sub": "Queries, dashboards and analysis built so a team can decide with clarity.",
+    "ctaPrimary": "See projects",
+    "ctaSecondary": "Contact"
+  },
+  "nav": {
+    "label": "Main",
+    "home": "Back to top",
+    "projects": "Projects",
+    "skills": "Skills",
+    "about": "About",
+    "contact": "Contact"
+  },
+  "placeholder": "Section in progress."
+}
