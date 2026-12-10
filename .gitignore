@@ -21,3 +21,6 @@ dist/
 Thumbs.db
 .vscode/
 .claude/settings.local.json
+
+# Skills instaladas (se reproducen con skills-lock.json)
+.claude/skills/
