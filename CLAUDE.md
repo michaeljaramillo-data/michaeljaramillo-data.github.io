@@ -20,7 +20,7 @@
 - Intro a pantalla completa que se convierte en header fijo al hacer scroll.
 - Tarjetas bento para proyectos/habilidades.
 - Gato negro ORIGINAL animado: ojos que siguen el cursor, parpadeo, cola. No reproducir personajes de terceros.
-- Skill `design-taste-frontend`: activarla solo al diseñar el hero.
+- Skill `design-taste-frontend`: eliminada por alerta de seguridad; no reinstalar salvo decisión de Michael.
 
 ## Skills
 - No ejecutar `scripts/impeccable*` ni su comando `context` sin confirmación expresa de Michael **cada vez** (descarga un binario nativo).
