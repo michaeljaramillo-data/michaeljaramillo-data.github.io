@@ -72,5 +72,14 @@
   },
   "cat": {
     "meow": "Meow!"
-  }
+  },
+  "heroCards": {
+    "label": "Examples with fictional data",
+    "chartTitle": "Sample sales · 2099",
+    "kpiTitle": "Test orders",
+    "vs": "vs. made-up month",
+    "sqlTitle": "demo_query.sql",
+    "sqlComment": "-- fictional data"
+  },
+  "fakeShort": "Fictional"
 }

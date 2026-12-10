@@ -46,6 +46,8 @@ html {
 
 body {
   margin: 0;
+  /* Los velos de lectura sobresalen un poco: sin scroll horizontal. */
+  overflow-x: clip;
   min-height: 100svh;
   font-size: 1rem;
   line-height: 1.55;
@@ -74,7 +76,7 @@ p {
 }
 
 /* Mientras arranca la entrada del hero; si el JS falla, se muestra a los 3 s. */
-.intro-pending :is(.hero__name, .hero__lede, .hero__sub, .hero__actions, .hero__bar) {
+.intro-pending :is(.hero__name, .hero__lede, .hero__sub, .hero__actions, .hero__bar, .hero__visual) {
   opacity: 0;
   animation: intro-failsafe 0s linear 3s forwards;
 }
@@ -246,7 +248,201 @@ main {
   min-height: 100svh;
   display: grid;
   grid-template-rows: auto 1fr;
-  padding: 1.25rem var(--pad-x) clamp(2.5rem, 8vh, 5rem);
+  /* Abajo se reserva la franja del gato. */
+  padding: 1.25rem var(--pad-x) calc(var(--strip) + 0.5rem);
+}
+
+/* ---------- Tarjetas flotantes del hero (datos ficticios) ---------- */
+.hero__visual {
+  position: relative;
+  height: 28rem;
+}
+
+.float {
+  position: absolute;
+  will-change: transform;
+}
+
+.float--chart {
+  top: 0;
+  left: 0;
+  width: 19rem;
+}
+
+.float--kpi {
+  top: 7.25rem;
+  right: -1rem;
+  width: 15rem;
+  z-index: 2;
+}
+
+.float--sql {
+  bottom: 0;
+  left: 1rem;
+  width: 20rem;
+}
+
+.hcard {
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgb(18 23 33 / 0.92);
+  box-shadow: 0 22px 40px -22px rgb(0 0 0 / 0.9);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .float--chart .hcard {
+    animation: drift 7s ease-in-out infinite;
+  }
+  .float--kpi .hcard {
+    animation: drift 6s ease-in-out -2s infinite;
+  }
+  .float--sql .hcard {
+    animation: drift 8s ease-in-out -4s infinite;
+  }
+}
+
+/* Flotación suave con la propiedad `translate` (no choca con los transform de GSAP). */
+@keyframes drift {
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+.hcard__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.hcard__title {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 560;
+}
+
+.hcard__title--file,
+.hcard__code {
+  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
+}
+
+.hcard__chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.6rem;
+  overflow: visible;
+}
+
+.hcard__grid line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.hcard__line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.hcard__dot {
+  fill: var(--accent);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.hcard__kpi {
+  display: block;
+  margin: 0.45rem 0 0.15rem;
+  font-size: 2.4rem;
+  line-height: 1;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hcard__delta {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.hcard__delta [data-kpi-delta] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.hcard__code {
+  margin: 0.6rem 0 0;
+  min-height: 9.3em;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  white-space: pre;
+  overflow: hidden;
+  color: var(--text);
+}
+
+.sql-kw {
+  color: var(--accent);
+  font-weight: 600;
+}
+.sql-fn {
+  color: #e9ecf1;
+  font-weight: 600;
+}
+.sql-num {
+  color: #f0d98a;
+}
+.sql-com {
+  color: var(--text-muted);
+  font-style: italic;
+}
+.sql-id {
+  color: #b9c4d6;
+}
+.sql-op {
+  color: var(--text-muted);
+}
+
+.caret {
+  display: inline-block;
+  width: 0.55ch;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .caret {
+    animation: blink 1s steps(1) infinite;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 960px) {
+  .hero__visual {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.75rem;
+    max-width: 36rem;
+    margin-top: 2.25rem;
+  }
+  .float--chart {
+    grid-column: 1 / -1;
+  }
+  .float {
+    position: static;
+    width: auto;
+  }
 }
 
 .hero__bar {
@@ -256,8 +452,45 @@ main {
 
 .hero__content {
   align-self: center;
-  max-width: 62rem;
+  width: 100%;
+  max-width: 80rem;
   padding-block: 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 25rem);
+  column-gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.hero__name {
+  grid-column: 1 / -1;
+  justify-self: start;
+  /* Por encima del velo de lectura del bloque de texto. */
+  position: relative;
+  z-index: 1;
+}
+
+/* Velo de lectura detrás del texto del hero. */
+.hero__text {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero__text::before {
+  content: '';
+  position: absolute;
+  /* Nunca más ancho que el margen lateral (no ensancha la página); la sombra difumina. */
+  inset: -1.5rem calc(var(--pad-x) * -0.6);
+  z-index: -1;
+  border-radius: 32px;
+  background: rgb(11 14 19 / 0.84);
+  box-shadow: 0 0 60px 36px rgb(11 14 19 / 0.84);
+  pointer-events: none;
+}
+
+@media (max-width: 960px) {
+  .hero__content {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .hero__name {
@@ -393,7 +626,7 @@ main {
   }
   .site-header__inner {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: 3.25rem 2.75rem;
     column-gap: 0.75rem;
     row-gap: 0;
@@ -402,6 +635,8 @@ main {
   .site-nav {
     grid-column: 1 / -1;
     grid-row: 2;
+    /* Sin esto, el menú sin saltos de línea ensancha la página en móvil. */
+    min-width: 0;
     margin: 0 calc(var(--pad-x) * -1);
     padding: 0 calc(var(--pad-x) - 0.8rem);
     overflow-x: auto;
@@ -423,8 +658,22 @@ main {
 }
 
 .section__inner {
+  position: relative;
+  isolation: isolate;
   max-width: 72rem;
   will-change: transform, opacity;
+}
+
+/* Velo de lectura: oscurece el fondo animado detrás del contenido (contraste AA). */
+.section__inner::before {
+  content: '';
+  position: absolute;
+  inset: -2rem calc(var(--pad-x) * -0.6);
+  z-index: -1;
+  border-radius: 32px;
+  background: rgb(11 14 19 / 0.86);
+  box-shadow: 0 0 70px 44px rgb(11 14 19 / 0.86);
+  pointer-events: none;
 }
 
 .section__head {
@@ -607,6 +856,28 @@ main {
 /* ---------- Suelo luminoso ---------- */
 :root {
   --floor: 1.25rem;
+  --cat-w: 9rem;
+  /* Franja inferior reservada al gato: el contenido no queda debajo de él. */
+  --strip: calc(var(--cat-w) * 0.82 + var(--floor) + 1.25rem);
+}
+
+body {
+  padding-bottom: var(--strip);
+}
+
+html {
+  scroll-padding-bottom: var(--strip);
+}
+
+.cat-strip {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 37;
+  height: var(--strip);
+  background: linear-gradient(to top, var(--ink) 0%, var(--ink) 78%, rgb(11 14 19 / 0));
+  pointer-events: none;
 }
 
 .floor {
@@ -672,22 +943,25 @@ main {
 
 /* ---------- Gato caminante ---------- */
 .cat-walker {
-  --cat-w: 10.5rem;
   position: fixed;
   left: 0;
   bottom: var(--floor);
   z-index: 40;
   width: var(--cat-w);
   height: calc(var(--cat-w) * 0.82);
-  cursor: pointer;
+  /* Solo la silueta del gato recibe el puntero; la caja no bloquea nada. */
+  pointer-events: none;
   -webkit-tap-highlight-color: transparent;
 }
 
+.cat-walker .cat > g {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+
 @media (max-width: 720px) {
-  .cat-walker {
-    --cat-w: 6.5rem;
-  }
   :root {
+    --cat-w: 6rem;
     --floor: 0.9rem;
   }
 }

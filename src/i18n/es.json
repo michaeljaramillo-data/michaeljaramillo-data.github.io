@@ -72,5 +72,14 @@
   },
   "cat": {
     "meow": "¡Miau!"
-  }
+  },
+  "heroCards": {
+    "label": "Ejemplos con datos ficticios",
+    "chartTitle": "Ventas de ejemplo · 2099",
+    "kpiTitle": "Pedidos de prueba",
+    "vs": "vs. mes inventado",
+    "sqlTitle": "consulta_demo.sql",
+    "sqlComment": "-- datos ficticios"
+  },
+  "fakeShort": "Ficticio"
 }

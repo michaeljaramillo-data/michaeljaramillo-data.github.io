@@ -1,0 +1,62 @@
+---
+/**
+ * Tarjetas flotantes del hero con datos CLARAMENTE FICTICIOS (ver src/data/demo.ts).
+ * El HTML ya trae el estado final (sirve sin JS y con movimiento reducido);
+ * src/scripts/hero-cards.ts lo anima: dibujo del gráfico, contador y escritura del SQL.
+ */
+import es from '../i18n/es.json';
+import { DEMO_SERIES, DEMO_KPI, DEMO_DELTA, CHART_W, CHART_H, chartPaths, sqlTokens } from '../data/demo';
+
+const paths = chartPaths(DEMO_SERIES);
+const kpi = new Intl.NumberFormat('es').format(DEMO_KPI);
+const delta = `+${new Intl.NumberFormat('es', { minimumFractionDigits: 1 }).format(DEMO_DELTA)} %`;
+const tokens = sqlTokens(es.heroCards.sqlComment);
+---
+
+<div class="hero__visual" data-hero-fade data-hero-visual aria-hidden="true">
+  <div class="float float--chart" data-depth="1">
+    <article class="hcard hcard--chart" data-hcard>
+      <header class="hcard__head">
+        <span class="hcard__title" data-i18n="heroCards.chartTitle">{es.heroCards.chartTitle}</span>
+        <span class="tag" data-i18n="fakeShort">{es.fakeShort}</span>
+      </header>
+      <svg class="hcard__chart" viewBox={`0 0 ${CHART_W} ${CHART_H}`} xmlns="http://www.w3.org/2000/svg" data-chart>
+        <defs>
+          <linearGradient id="hc-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#cfe05c" stop-opacity="0.32"></stop>
+            <stop offset="1" stop-color="#cfe05c" stop-opacity="0"></stop>
+          </linearGradient>
+        </defs>
+        <g class="hcard__grid">
+          <line x1="0" x2={CHART_W} y1="30" y2="30"></line>
+          <line x1="0" x2={CHART_W} y1="60" y2="60"></line>
+          <line x1="0" x2={CHART_W} y1="90" y2="90"></line>
+        </g>
+        <path class="hcard__area" d={paths.area} fill="url(#hc-fill)" data-chart-area></path>
+        <path class="hcard__line" d={paths.line} data-chart-line></path>
+        <circle class="hcard__dot" cx={paths.last.x} cy={paths.last.y} r="4" data-chart-dot></circle>
+      </svg>
+    </article>
+  </div>
+
+  <div class="float float--kpi" data-depth="1.8">
+    <article class="hcard hcard--kpi" data-hcard>
+      <header class="hcard__head">
+        <span class="hcard__title" data-i18n="heroCards.kpiTitle">{es.heroCards.kpiTitle}</span>
+        <span class="tag" data-i18n="fakeShort">{es.fakeShort}</span>
+      </header>
+      <strong class="hcard__kpi" data-kpi>{kpi}</strong>
+      <span class="hcard__delta"><span data-kpi-delta>{delta}</span> <span data-i18n="heroCards.vs">{es.heroCards.vs}</span></span>
+    </article>
+  </div>
+
+  <div class="float float--sql" data-depth="0.6">
+    <article class="hcard hcard--sql" data-hcard>
+      <header class="hcard__head">
+        <span class="hcard__title hcard__title--file" data-i18n="heroCards.sqlTitle">{es.heroCards.sqlTitle}</span>
+        <span class="tag" data-i18n="fakeShort">{es.fakeShort}</span>
+      </header>
+      <pre class="hcard__code"><code data-sql>{tokens.map((t) => (t.kind === 'com' ? <span class="sql-com" data-i18n="heroCards.sqlComment">{t.text}</span> : t.kind ? <span class={`sql-${t.kind}`}>{t.text}</span> : t.text))}</code><span class="caret" data-caret></span></pre>
+    </article>
+  </div>
+</div>

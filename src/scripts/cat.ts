@@ -77,7 +77,24 @@ function initEyes(walker: HTMLElement | null, getFacing: () => number): () => vo
   };
 }
 
-/** Gatos que se asoman por el borde de las tarjetas. */
+const TEXT_SELECTOR = 'h1, h2, h3, p, .tag, .btn, .site-nav, .step__num';
+
+/** ¿El rectángulo del elemento se solapa con algún texto fuera de `own`? */
+function coversText(el: HTMLElement, own: HTMLElement): boolean {
+  const r = el.getBoundingClientRect();
+  const pad = 4;
+  const range = document.createRange();
+  return Array.from(document.querySelectorAll<HTMLElement>(TEXT_SELECTOR)).some((t) => {
+    if (own.contains(t)) return false;
+    // Líneas de texto reales (no la caja completa del párrafo).
+    range.selectNodeContents(t);
+    return Array.from(range.getClientRects()).some(
+      (b) => b.width > 0 && r.left < b.right + pad && r.right > b.left - pad && r.top < b.bottom + pad && r.bottom > b.top - pad,
+    );
+  });
+}
+
+/** Gatos que se asoman por el borde de las tarjetas (nunca encima de texto). */
 function initPeeks(fine: boolean): () => void {
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-card]'));
   const cleanups: Array<() => void> = [];
@@ -86,7 +103,13 @@ function initPeeks(fine: boolean): () => void {
     const svg = peek?.querySelector('svg');
     if (!peek || !svg) return;
     const show = (): void => {
-      gsap.set(peek, { right: `${gsap.utils.random(8, 70)}%` });
+      // Busca una posición donde la cabecita no tape texto de otra tarjeta o sección.
+      const spots = gsap.utils.shuffle([8, 22, 36, 50, 64, 78]);
+      const free = spots.find((right) => {
+        gsap.set(peek, { right: `${right}%` });
+        return !coversText(peek, card);
+      });
+      if (free === undefined) return;
       gsap.to(svg, { yPercent: -105, duration: 0.45, ease: 'back.out(1.6)', overwrite: true });
     };
     const hide = (): void => {
@@ -114,8 +137,34 @@ function initPeeks(fine: boolean): () => void {
   return () => cleanups.forEach((fn) => fn());
 }
 
+/**
+ * Garantiza un único gato caminante: si por cualquier motivo hubiera más de uno en el DOM
+ * (HMR, script ejecutado dos veces, etc.), se quedan fuera los sobrantes.
+ */
+function ensureSingleWalker(): HTMLElement | null {
+  const all = Array.from(document.querySelectorAll<HTMLElement>('[data-cat-walker]'));
+  all.slice(1).forEach((extra) => extra.remove());
+  if (all.length > 1) console.warn(`[gato] ${all.length} gatos encontrados; se deja uno.`);
+  return all[0] ?? null;
+}
+
+/** Comprobación automática: un solo gato y, como mucho, una pose visible. */
+export function checkSingleCat(): { walkers: number; visiblePoses: number; ok: boolean } {
+  const walkers = document.querySelectorAll('[data-cat-walker]').length;
+  const visiblePoses = Array.from(document.querySelectorAll<SVGElement>('[data-cat-walker] [data-pose]')).filter((p) => {
+    const cs = getComputedStyle(p);
+    return cs.visibility !== 'hidden' && Number(cs.opacity) > 0;
+  }).length;
+  return { walkers, visiblePoses, ok: walkers === 1 && visiblePoses <= 1 };
+}
+
+let catsStarted = false;
+
 export function initCats(): void {
-  const walker = document.querySelector<HTMLElement>('[data-cat-walker]');
+  // Guard: initCats solo corre una vez por página.
+  if (catsStarted) return;
+  catsStarted = true;
+  const walker = ensureSingleWalker();
   const mm = gsap.matchMedia();
 
   mm.add(
@@ -146,8 +195,8 @@ export function initCats(): void {
       if (reduce) {
         if (walker) {
           gsap.set(walker, { x: Math.max(0, window.innerWidth - walker.offsetWidth - 32) });
-          walker.addEventListener('click', say);
-          cleanups.push(() => walker.removeEventListener('click', say));
+          walker.addEventListener('pointerdown', say);
+          cleanups.push(() => walker.removeEventListener('pointerdown', say));
         }
         return () => cleanups.forEach((fn) => fn());
       }
@@ -238,9 +287,12 @@ export function initCats(): void {
       let pose: Pose = 'sit';
       const setPose = (next: Pose): void => {
         if (next === pose) return;
-        // Cruce corto con algo de blur para fundir poses (emil-design-eng).
-        gsap.to(poses[pose], { autoAlpha: 0, filter: 'blur(2px)', duration: 0.16, ease: 'power2.out' });
-        gsap.to(poses[next], { autoAlpha: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out' });
+        // Cambio instantáneo: nunca hay dos siluetas visibles a la vez (un fundido cruzado
+        // entre poses se leía como "gato duplicado"). Un rebote mínimo disimula el corte.
+        (Object.keys(poses) as Pose[]).forEach((p) => {
+          gsap.set(poses[p], { autoAlpha: p === next ? 1 : 0, overwrite: true });
+        });
+        gsap.fromTo(flip, { scaleY: 0.94 }, { scaleY: 1, transformOrigin: '50% 100%', duration: 0.18, ease: 'back.out(3)', overwrite: 'auto' });
         pose = next;
         if (next === 'walk') walkTl.play();
         else {
@@ -376,7 +428,7 @@ export function initCats(): void {
           .to(jumper, { scaleY: 0.92, scaleX: 1.05, duration: 0.07, ease: 'power2.out' })
           .to(jumper, { scaleY: 1, scaleX: 1, duration: 0.18, ease: 'power2.out' });
       };
-      walker.addEventListener('click', jump);
+      walker.addEventListener('pointerdown', jump);
 
       // Huellas.
       const pawsLayer = document.querySelector<HTMLElement>('[data-paws]');
@@ -522,7 +574,7 @@ export function initCats(): void {
         window.removeEventListener('scroll', onScroll);
         window.removeEventListener('pointermove', onPointer);
         window.removeEventListener('resize', onResize);
-        walker.removeEventListener('click', jump);
+        walker.removeEventListener('pointerdown', jump);
         window.clearTimeout(stopTimer);
         nodeCall?.kill();
         node?.el.remove();
