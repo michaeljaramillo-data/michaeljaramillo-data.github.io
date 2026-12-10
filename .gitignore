@@ -1,0 +1,23 @@
+# Privado: CV, foto, notas originales
+privada/
+
+# Secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencias y build
+node_modules/
+dist/
+.astro/
+
+# CV / documentos personales por si acaso
+*.pdf
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/settings.local.json
