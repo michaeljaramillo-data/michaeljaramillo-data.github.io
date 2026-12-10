@@ -73,6 +73,18 @@ p {
   margin: 0;
 }
 
+/* Mientras arranca la entrada del hero; si el JS falla, se muestra a los 3 s. */
+.intro-pending :is(.hero__name, .hero__lede, .hero__sub, .hero__actions, .hero__bar) {
+  opacity: 0;
+  animation: intro-failsafe 0s linear 3s forwards;
+}
+
+@keyframes intro-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
 /* Evita el parpadeo ES→EN: el texto se muestra cuando el script aplica el idioma. */
 .i18n-pending [data-i18n] {
   visibility: hidden;
@@ -131,15 +143,47 @@ main {
   transform: scale(0.97);
 }
 
+.btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Destello que cruza el botón al pasar el cursor. */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
 .btn--primary {
   background: var(--accent);
   color: var(--accent-ink);
+}
+
+.btn--ghost::after {
+  background: linear-gradient(105deg, transparent 35%, rgb(207 224 92 / 0.22) 50%, transparent 65%);
+}
+
+.magnetic {
+  display: inline-flex;
 }
 
 .btn--ghost {
   border: 1px solid var(--line);
   color: var(--text);
   background: rgb(11 14 19 / 0.6);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn:hover::after {
+    transform: translateX(120%);
+    transition: transform 650ms var(--ease-out);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -257,69 +301,6 @@ main {
   margin-top: clamp(1.75rem, 4vh, 2.5rem);
 }
 
-/* ---------- Gato ---------- */
-.cat {
-  overflow: visible;
-}
-
-.cat__body,
-.cat__head,
-.cat__ear-out,
-.cat__paws ellipse {
-  fill: #050609;
-  stroke: #2b3340;
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-}
-
-.cat__tail path {
-  fill: none;
-  stroke: #050609;
-  stroke-width: 12;
-  stroke-linecap: round;
-}
-
-.cat__crease {
-  fill: none;
-  stroke: #1b212b;
-  stroke-width: 1.5;
-}
-
-.cat__ear-in {
-  fill: #141922;
-}
-
-.cat__iris {
-  fill: var(--accent);
-}
-
-.cat__pupil,
-.cat__nose {
-  fill: #050609;
-}
-
-.cat__nose {
-  fill: #2b3340;
-}
-
-.cat__glint {
-  fill: #fff;
-  opacity: 0.85;
-}
-
-.cat__whiskers {
-  fill: none;
-  stroke: #3a4352;
-  stroke-width: 0.9;
-  stroke-linecap: round;
-  opacity: 0.7;
-}
-
-/* La cola se dibuja con contorno: se apila un trazo más ancho debajo como borde. */
-.cat__tail {
-  filter: drop-shadow(0 0 0.75px #2b3340) drop-shadow(0 0 0.75px #2b3340);
-}
-
 /* ---------- Header fijo ---------- */
 .site-header {
   position: fixed;
@@ -382,6 +363,7 @@ main {
 }
 
 .site-nav a {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   min-height: 2.5rem;
@@ -570,30 +552,147 @@ main {
   }
 }
 
-/* ---------- Gato caminante ---------- */
-.cat-walker {
-  --cat-w: 8.5rem;
+/* ---------- Etiquetas de datos (fondo) ---------- */
+.data-labels {
   position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.data-label {
+  position: absolute;
+  top: 0;
   left: 0;
-  bottom: 0.5rem;
-  z-index: 40;
-  width: var(--cat-w);
-  height: calc(var(--cat-w) * 0.86);
+  padding: 0.15rem 0.45rem;
+  border: 1px solid rgb(207 224 92 / 0.35);
+  border-radius: 6px;
+  background: rgb(11 14 19 / 0.55);
+  color: var(--accent);
+  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* ---------- Tarjetas: foco de luz que sigue al cursor ---------- */
+.card {
+  position: relative;
+  background:
+    radial-gradient(22rem circle at var(--mx, 50%) var(--my, -20%), rgb(207 224 92 / 0.09), transparent 60%),
+    rgb(18 23 33 / 0.82);
+}
+
+/* Gato que se asoma por el borde superior de la tarjeta. */
+.peek {
+  position: absolute;
+  bottom: 100%;
+  right: 1.5rem;
+  width: 4.25rem;
+  height: 4.25rem;
+  overflow: hidden;
   pointer-events: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .cat-walker {
-    pointer-events: auto;
-  }
+.peek .cat {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: translateY(105%);
+}
+
+/* ---------- Suelo luminoso ---------- */
+:root {
+  --floor: 1.25rem;
+}
+
+.floor {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--floor);
+  z-index: 38;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent) 12%, var(--accent) 88%, transparent);
+  box-shadow:
+    0 0 6px rgb(207 224 92 / 0.8),
+    0 0 18px rgb(207 224 92 / 0.35);
+  pointer-events: none;
+}
+
+/* Reflejo bajo la línea. */
+.floor::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 1px;
+  height: var(--floor);
+  background: linear-gradient(to bottom, rgb(207 224 92 / 0.16), transparent);
+}
+
+.paws {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--floor) - 0.55rem);
+  height: 0.5rem;
+  z-index: 38;
+  pointer-events: none;
+}
+
+.paw {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 7px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px rgb(207 224 92 / 0.7);
+  opacity: 0;
+}
+
+/* Nodo de datos que cae y con el que juega el gato. */
+.data-node {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 41;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f4fbc8 0 25%, var(--accent) 45%, rgb(207 224 92 / 0) 72%);
+  box-shadow: 0 0 14px rgb(207 224 92 / 0.9);
+  pointer-events: none;
+}
+
+/* ---------- Gato caminante ---------- */
+.cat-walker {
+  --cat-w: 10.5rem;
+  position: fixed;
+  left: 0;
+  bottom: var(--floor);
+  z-index: 40;
+  width: var(--cat-w);
+  height: calc(var(--cat-w) * 0.82);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (max-width: 720px) {
   .cat-walker {
-    --cat-w: 5.25rem;
+    --cat-w: 6.5rem;
+  }
+  :root {
+    --floor: 0.9rem;
   }
 }
 
+.cat-walker__jump,
 .cat-walker__flip {
   position: absolute;
   inset: 0;
@@ -603,6 +702,7 @@ main {
   position: absolute;
   bottom: 0;
   display: block;
+  overflow: visible;
 }
 
 .cat--sit {
@@ -612,7 +712,8 @@ main {
   translate: -50% 0;
 }
 
-.cat--walk {
+.cat--walk,
+.cat--sleep {
   left: 0;
   width: 100%;
   height: auto;
@@ -620,16 +721,165 @@ main {
   visibility: hidden;
 }
 
-.cat__legs line {
-  stroke: #050609;
+/* Halo y sombra sobre el suelo. */
+.cat-halo {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: -1.1rem;
+  height: 2.6rem;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(207 224 92 / 0.22), transparent 70%);
+  pointer-events: none;
+}
+
+.cat-shadow {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -5px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(0 0 0 / 0.85), transparent 75%);
+  pointer-events: none;
+}
+
+.cat-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  margin-bottom: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 650;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  translate: -50% 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+}
+
+.cat-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  border: 6px solid transparent;
+  border-top-color: var(--accent);
+  translate: -50% 0;
+}
+
+.cat-zzz {
+  position: absolute;
+  right: 18%;
+  bottom: 55%;
+  pointer-events: none;
+}
+
+.cat-zzz span {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+  text-shadow: 0 0 8px rgb(207 224 92 / 0.7);
+  opacity: 0;
+}
+
+/* ---------- Gato: piezas ---------- */
+.cat__body,
+.cat__head,
+.cat__ear-out,
+.cat__paw {
+  fill: #030405;
+}
+
+.cat__tail path,
+.cat__tail-flat {
+  fill: none;
+  stroke: #030405;
   stroke-width: 13;
   stroke-linecap: round;
 }
 
-.cat__legs--far line {
-  stroke: #0b0d12;
+.cat__legs rect {
+  fill: #030405;
 }
 
-.cat__legs {
-  filter: drop-shadow(0 0 0.75px #2b3340) drop-shadow(0 0 0.75px #2b3340);
+.cat__crease {
+  fill: none;
+  stroke: #232a36;
+  stroke-width: 1.5;
+}
+
+.cat__ear-in {
+  fill: #1c2230;
+}
+
+.cat__eyeglows {
+  fill: var(--accent);
+  opacity: 0.75;
+}
+
+.cat__iris {
+  fill: #dcec6a;
+}
+
+.cat__pupil {
+  fill: #030405;
+}
+
+.cat__glint {
+  fill: #fff;
+}
+
+.cat__nose {
+  fill: #3a4352;
+}
+
+.cat__whiskers {
+  fill: none;
+  stroke: rgb(207 224 92 / 0.55);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.cat__sleepy path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ---------- Cursor personalizado (solo ratón y con movimiento) ---------- */
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 1.5px solid rgb(207 224 92 / 0.75);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cursor-ring {
+    display: block;
+  }
 }

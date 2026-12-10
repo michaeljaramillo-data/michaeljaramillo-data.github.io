@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Cat from '../components/Cat.astro';
 import LangToggle from '../components/LangToggle.astro';
+import CatDefs from '../components/CatDefs.astro';
 import es from '../i18n/es.json';
 
 const nav = [
@@ -19,7 +20,10 @@ const empty = nav.slice(2);
 <Base>
   <a class="skip-link" href="#contenido" data-i18n="skip">{es.skip}</a>
 
+  <CatDefs />
   <canvas class="bg" data-bg aria-hidden="true"></canvas>
+  <!-- Etiquetas de datos decorativas y ficticias que la luz del cursor revela sobre el fondo. -->
+  <div class="data-labels" data-labels aria-hidden="true"></div>
 
   <!-- Header fijo: aparece cuando el hero se recoge al hacer scroll. -->
   <header class="site-header" data-header>
@@ -59,8 +63,12 @@ const empty = nav.slice(2);
         </p>
         <p class="hero__sub" data-hero-fade data-i18n="hero.sub">{es.hero.sub}</p>
         <div class="hero__actions" data-hero-fade>
-          <a class="btn btn--primary" href="#proyectos" data-i18n="hero.ctaPrimary">{es.hero.ctaPrimary}</a>
-          <a class="btn btn--ghost" href="#contacto" data-i18n="hero.ctaSecondary">{es.hero.ctaSecondary}</a>
+          <span class="magnetic" data-magnetic>
+            <a class="btn btn--primary" href="#proyectos" data-i18n="hero.ctaPrimary">{es.hero.ctaPrimary}</a>
+          </span>
+          <span class="magnetic" data-magnetic>
+            <a class="btn btn--ghost" href="#contacto" data-i18n="hero.ctaSecondary">{es.hero.ctaSecondary}</a>
+          </span>
         </div>
       </div>
     </section>
@@ -75,7 +83,8 @@ const empty = nav.slice(2);
         <ul class="bento" role="list">
           {
             es.projects.items.map((item, i) => (
-              <li class={`card card--${i}`} data-reveal>
+              <li class={`card card--${i}`} data-reveal data-card>
+                <Cat variant="peek" />
                 <span class="tag" data-i18n="fake">
                   {es.fake}
                 </span>
@@ -126,8 +135,11 @@ const empty = nav.slice(2);
     }
   </main>
 
-  <!-- Gato que vive abajo y camina con el scroll. -->
+  <!-- Suelo luminoso donde vive el gato, huellas y nodo de datos con el que juega. -->
+  <div class="floor" aria-hidden="true"></div>
+  <div class="paws" data-paws aria-hidden="true"></div>
   <Cat variant="walker" />
+  <div class="cursor-ring" data-cursor-ring aria-hidden="true"></div>
 
   <script>
     import '../scripts/main';

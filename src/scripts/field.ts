@@ -3,6 +3,8 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  Fog,
+  GridHelper,
   PerspectiveCamera,
   Plane,
   Points,
@@ -22,11 +24,16 @@ import { pointer } from './motion';
  * El puntero lanza ondas sobre el campo.
  */
 
+/** Etiquetas decorativas y ficticias (no son datos reales). */
+const LABELS = ['n 1 284', 'Δ +3.2%', 'r 0.87', 'p95 412 ms', 'σ 1.9', 'μ 48.6', 'R² 0.91', 'Q3 +12%', 'k = 5', 'IQR 7.4', '0.034', '#47 ↑'];
+
 export interface FieldOptions {
   /** prefers-reduced-motion: un fotograma estático, sin ondas ni transformación. */
   reduced: boolean;
   /** Devuelve el estado objetivo (0..2) según el scroll. */
   getState: () => number;
+  /** Capa donde colocar las etiquetas que revela la luz del cursor (opcional). */
+  labels?: HTMLElement | null;
 }
 
 export interface FieldHandle {
@@ -145,6 +152,7 @@ const vertexShader = /* glsl */ `
 
   varying float vGlow;
   varying float vFade;
+  varying float vLight;
 
   float wave(vec2 p, float t) {
     return sin(p.x * 0.32 + t * 0.55) * 0.55
@@ -176,7 +184,7 @@ const vertexShader = /* glsl */ `
     // 0 · ondulado
     float h = wave(position.xz, uTime) + ripple(position.xz);
     vec3 pW = vec3(position.x, h, position.z);
-    float gW = smoothstep(0.55, 1.45, h);
+    float gW = smoothstep(0.45, 1.3, h);
 
     // 1 · columnas
     vec3 pB = aBar;
@@ -196,11 +204,17 @@ const vertexShader = /* glsl */ `
     vec3 pos = mix(mix(pW, pB, s1), pL, s2);
     vGlow = clamp(mix(mix(gW, gB, s1), gL, s2), 0.0, 1.0);
 
+    // Luz que sigue al cursor: ilumina y aviva los puntos cercanos.
+    float dl = distance(pos.xz, uPointer.xy);
+    vLight = exp(-dl * dl * 0.03) * uPointer.z;
+    vGlow = clamp(vGlow + vLight * 0.55, 0.0, 1.0);
+
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mv;
     float depth = -mv.z;
-    vFade = 0.35 + 0.65 * smoothstep(50.0, 14.0, depth);
-    gl_PointSize = uSize * uPixelRatio * (1.0 + vGlow * 0.9) / depth;
+    // Niebla: lo lejano se apaga para dar profundidad.
+    vFade = 0.12 + 0.88 * smoothstep(46.0, 10.0, depth);
+    gl_PointSize = uSize * uPixelRatio * (1.0 + vGlow * 0.9 + vLight * 0.6) / depth;
   }
 `;
 
@@ -209,13 +223,14 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uGlow;
   varying float vGlow;
   varying float vFade;
+  varying float vLight;
 
   void main() {
     float d = length(gl_PointCoord - 0.5);
     if (d > 0.5) discard;
     float soft = smoothstep(0.5, 0.0, d);
-    vec3 color = mix(uBase, uGlow, vGlow);
-    float alpha = soft * mix(0.6, 1.0, vGlow) * vFade;
+    vec3 color = mix(uBase, uGlow, vGlow) + vLight * 0.35;
+    float alpha = soft * mix(0.42, 1.0, vGlow) * clamp(vFade + vLight * 0.5, 0.0, 1.0);
     gl_FragColor = vec4(color * alpha, alpha);
   }
 `;
@@ -254,7 +269,32 @@ export function initField(canvas: HTMLCanvasElement, opts: FieldOptions): FieldH
     },
   });
   const u = material.uniforms as Record<string, { value: unknown }>;
+  // Suelo con cuadrícula lima en perspectiva, apagada por la niebla.
+  scene.fog = new Fog(0x0b0e13, 14, 46);
+  const grid = new GridHelper(120, 96, 0xcfe05c, 0xcfe05c);
+  const gridMat = grid.material as import('three').LineBasicMaterial;
+  gridMat.transparent = true;
+  gridMat.opacity = 0.09;
+  gridMat.depthWrite = false;
+  grid.position.set(0, -2.9, -8);
+  scene.add(grid);
   scene.add(new Points(geometry, material));
+
+  // Etiquetas ancladas a puntos del campo (solo con ratón y sin movimiento reducido).
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const rand = mulberry32(11);
+  const labels =
+    opts.labels && fine
+      ? LABELS.map((text) => {
+          const el = document.createElement('span');
+          el.className = 'data-label';
+          el.textContent = text;
+          opts.labels!.appendChild(el);
+          return { el, x: (rand() - 0.5) * 42, z: -18 + rand() * 22, opacity: 0 };
+        })
+      : [];
+  const projected = new Vector3();
+
 
   // Puntero → coordenadas del plano y = 0.
   const raycaster = new Raycaster();
@@ -318,6 +358,31 @@ export function initField(canvas: HTMLCanvasElement, opts: FieldOptions): FieldH
     }
   }
 
+  /** Misma ola que el shader (estado 0), para anclar las etiquetas. */
+  function waveAt(px: number, pz: number, t: number): number {
+    return (
+      Math.sin(px * 0.32 + t * 0.55) * 0.55 + Math.sin(pz * 0.48 + t * 0.42) * 0.42 + Math.sin((px + pz) * 0.21 + t * 0.3) * 0.5
+    );
+  }
+
+  function updateLabels(): void {
+    if (!labels.length) return;
+    const fade = Math.max(0, 1 - state * 2.5); // solo en el campo ondulado
+    for (const l of labels) {
+      projected.set(l.x, waveAt(l.x, l.z, time) + 0.5, l.z).project(camera);
+      const sx = (projected.x * 0.5 + 0.5) * width;
+      const sy = (-projected.y * 0.5 + 0.5) * height;
+      let target = 0;
+      if (pointer.active && fade > 0) {
+        const d = Math.hypot(sx - pointer.x, sy - pointer.y);
+        target = Math.max(0, 1 - d / 230) ** 1.5 * fade;
+      }
+      l.opacity += (target - l.opacity) * 0.12;
+      l.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+      l.el.style.opacity = l.opacity.toFixed(3);
+    }
+  }
+
   function render(): void {
     renderer.render(scene, camera);
   }
@@ -331,8 +396,15 @@ export function initField(canvas: HTMLCanvasElement, opts: FieldOptions): FieldH
     const target = opts.getState();
     state += (target - state) * (1 - Math.exp(-dt * 3.2));
     u.uState!.value = state;
+    const t0 = performance.now();
     updatePointer();
+    updateLabels();
     render();
+    if (import.meta.env.DEV) {
+      // Medidor solo de desarrollo: coste de CPU por fotograma del fondo.
+      const w = window as unknown as { __bgCost?: number[] };
+      (w.__bgCost ??= []).push(performance.now() - t0);
+    }
     frame = requestAnimationFrame(loop);
   }
 
@@ -353,6 +425,7 @@ export function initField(canvas: HTMLCanvasElement, opts: FieldOptions): FieldH
     u.uState!.value = 0;
     (u.uPointer!.value as Vector3).z = 0;
     ripples.forEach((r) => r.set(0, 0, -100));
+    labels.forEach((l) => (l.el.style.opacity = '0'));
     render();
   }
 
@@ -389,6 +462,9 @@ export function initField(canvas: HTMLCanvasElement, opts: FieldOptions): FieldH
       document.removeEventListener('visibilitychange', onVisibility);
       geometry.dispose();
       material.dispose();
+      grid.geometry.dispose();
+      gridMat.dispose();
+      labels.forEach((l) => l.el.remove());
       renderer.dispose();
     },
   };

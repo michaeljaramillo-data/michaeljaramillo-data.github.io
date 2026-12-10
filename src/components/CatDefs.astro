@@ -1,0 +1,25 @@
+---
+/** Filtros SVG compartidos por todos los gatos (se renderiza una sola vez). */
+---
+
+<svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <!-- Contorno de luz lima + halo suave alrededor de la silueta (une todas las piezas). -->
+    <filter id="cat-rim" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="dil"></feMorphology>
+      <feFlood flood-color="#cfe05c" flood-opacity="0.95"></feFlood>
+      <feComposite in2="dil" operator="in" result="rim"></feComposite>
+      <feGaussianBlur in="rim" stdDeviation="5" result="blur"></feGaussianBlur>
+      <feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.6"></feFuncA></feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="glow"></feMergeNode>
+        <feMergeNode in="rim"></feMergeNode>
+        <feMergeNode in="SourceGraphic"></feMergeNode>
+      </feMerge>
+    </filter>
+    <!-- Resplandor de los ojos. -->
+    <filter id="cat-eye-glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4"></feGaussianBlur>
+    </filter>
+  </defs>
+</svg>

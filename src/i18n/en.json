@@ -69,5 +69,8 @@
         "body": "Filler text about telling the result."
       }
     ]
+  },
+  "cat": {
+    "meow": "Meow!"
   }
 }

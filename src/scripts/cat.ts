@@ -5,24 +5,113 @@ import { pointer } from './motion';
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Gato negro.
- * Estados del gato de abajo: 'sit' (sentado, parpadea y mueve la cola), 'walk' (camina con el scroll),
- * 'look' (cursor encima: mira y mueve las orejas).
- * - Bajar → camina a la derecha; subir → a la izquierda. ~600 ms sin scroll → se sienta.
- * - Los ojos (también los del logo) siguen el cursor en dispositivos con ratón.
- * - Móvil / táctil: solo reacciona al scroll.
- * - prefers-reduced-motion: sentado y estático.
+ * Gato negro sobre el suelo luminoso.
+ *
+ * Estados: sit · walk · look (mira al cursor) · alert · jump · sleep.
+ * - Con ratón persigue el cursor con retraso suave (velocidad limitada).
+ * - El scroll también lo mueve: bajar → derecha, subir → izquierda.
+ * - ~8 s sin actividad → se duerme (zzz). Cualquier actividad lo despierta en alerta.
+ * - Clic/tap encima → salta y dice "miau" (idioma actual).
+ * - Deja huellas que se desvanecen; de vez en cuando cae un nodo de datos y juega con él.
+ * - Los gatos de las tarjetas se asoman por el borde al pasar el cursor (o al entrar en pantalla en táctil).
+ * - prefers-reduced-motion: sentado y estático; el clic solo muestra la burbuja.
  */
 
-type CatState = 'sit' | 'walk' | 'look';
+type CatState = 'sit' | 'walk' | 'look' | 'alert' | 'jump' | 'sleep';
+type Pose = 'sit' | 'walk' | 'sleep';
 
 const MAX_X = 5; // desplazamiento máximo de la pupila (unidades de la cabeza)
-const MAX_Y = 2.6;
-const REACH = 320; // px a partir de los cuales la pupila llega al tope
-const IDLE_MS = 600;
+const MAX_Y = 2.8;
+const REACH = 320;
+const SLEEP_MS = 8000;
+const LOOK_DIST = 300;
 
-function origin(el: Element): string {
-  return (el as HTMLElement | SVGElement).dataset.origin ?? '0 0';
+const origin = (el: Element): string => (el as SVGElement).dataset.origin ?? '0 0';
+
+/** Ojos que siguen el cursor (todos los gatos de la página). */
+function initEyes(walker: HTMLElement | null, getFacing: () => number): () => void {
+  const eyes = Array.from(document.querySelectorAll<SVGGElement>('[data-cat-eye]')).flatMap((eye) => {
+    const iris = eye.querySelector<SVGGraphicsElement>('.cat__iris');
+    const pupil = eye.querySelector<SVGGraphicsElement>('[data-cat-pupil]');
+    if (!iris || !pupil) return [];
+    return [
+      {
+        iris,
+        mirrored: Boolean(walker?.contains(eye)),
+        setX: gsap.quickTo(pupil, 'x', { duration: 0.4, ease: 'power3.out' }),
+        setY: gsap.quickTo(pupil, 'y', { duration: 0.4, ease: 'power3.out' }),
+      },
+    ];
+  });
+  let queued = false;
+  const track = (): void => {
+    queued = false;
+    for (const eye of eyes) {
+      const r = eye.iris.getBoundingClientRect();
+      if (!pointer.active || r.width === 0) {
+        eye.setX(0);
+        eye.setY(0);
+        continue;
+      }
+      const dx = pointer.x - (r.left + r.width / 2);
+      const dy = pointer.y - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy) || 1;
+      const k = Math.min(1, d / REACH);
+      eye.setX((dx / d) * MAX_X * k * (eye.mirrored ? getFacing() : 1));
+      eye.setY((dy / d) * MAX_Y * k);
+    }
+  };
+  const queue = (): void => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(track);
+    }
+  };
+  window.addEventListener('pointermove', queue, { passive: true });
+  window.addEventListener('scroll', queue, { passive: true });
+  const id = window.setInterval(queue, 250); // el gato se mueve aunque el cursor no
+  return () => {
+    window.removeEventListener('pointermove', queue);
+    window.removeEventListener('scroll', queue);
+    window.clearInterval(id);
+  };
+}
+
+/** Gatos que se asoman por el borde de las tarjetas. */
+function initPeeks(fine: boolean): () => void {
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-card]'));
+  const cleanups: Array<() => void> = [];
+  cards.forEach((card) => {
+    const peek = card.querySelector<HTMLElement>('[data-peek]');
+    const svg = peek?.querySelector('svg');
+    if (!peek || !svg) return;
+    const show = (): void => {
+      gsap.set(peek, { right: `${gsap.utils.random(8, 70)}%` });
+      gsap.to(svg, { yPercent: -105, duration: 0.45, ease: 'back.out(1.6)', overwrite: true });
+    };
+    const hide = (): void => {
+      gsap.to(svg, { yPercent: 0, duration: 0.25, ease: 'power2.in', overwrite: true });
+    };
+    if (fine) {
+      card.addEventListener('pointerenter', show);
+      card.addEventListener('pointerleave', hide);
+      cleanups.push(() => {
+        card.removeEventListener('pointerenter', show);
+        card.removeEventListener('pointerleave', hide);
+      });
+    } else {
+      const st = ScrollTrigger.create({
+        trigger: card,
+        start: 'top 70%',
+        onEnter: () => {
+          show();
+          gsap.delayedCall(1.6, hide);
+        },
+      });
+      cleanups.push(() => st.kill());
+    }
+  });
+  return () => cleanups.forEach((fn) => fn());
 }
 
 export function initCats(): void {
@@ -37,219 +126,410 @@ export function initCats(): void {
     },
     (context) => {
       const { reduce, fine } = context.conditions as { reduce: boolean; fine: boolean };
-      if (reduce) return; // sentado y estático (estado inicial del CSS)
-
       const cleanups: Array<() => void> = [];
-      let facing = 1; // 1 → derecha, -1 → izquierda
+      const bubble = walker?.querySelector<HTMLElement>('[data-cat-bubble]');
 
-      // ---------- Ojos que siguen el cursor ----------
-      if (fine) {
-        const eyes = Array.from(document.querySelectorAll<SVGGElement>('[data-cat-eye]')).flatMap((eye) => {
-          const iris = eye.querySelector<SVGGraphicsElement>('.cat__iris');
-          const pupil = eye.querySelector<SVGGraphicsElement>('[data-cat-pupil]');
-          if (!iris || !pupil) return [];
-          return [
-            {
-              iris,
-              mirrored: Boolean(walker?.contains(eye)),
-              setX: gsap.quickTo(pupil, 'x', { duration: 0.45, ease: 'power3.out' }),
-              setY: gsap.quickTo(pupil, 'y', { duration: 0.45, ease: 'power3.out' }),
-            },
-          ];
-        });
+      const say = (): void => {
+        if (!bubble) return;
+        gsap.killTweensOf(bubble);
+        gsap
+          .timeline()
+          .fromTo(
+            bubble,
+            { autoAlpha: 0, scale: reduce ? 1 : 0.9, y: reduce ? 0 : 6 },
+            { autoAlpha: 1, scale: 1, y: 0, duration: reduce ? 0.2 : 0.25, ease: 'back.out(2)' },
+          )
+          .to(bubble, { autoAlpha: 0, duration: 0.2, ease: 'power1.out' }, '+=1.1');
+      };
 
-        let queued = false;
-        const track = (): void => {
-          queued = false;
-          for (const eye of eyes) {
-            const r = eye.iris.getBoundingClientRect();
-            if (!pointer.active || r.width === 0) {
-              eye.setX(0);
-              eye.setY(0);
-              continue;
-            }
-            const dx = pointer.x - (r.left + r.width / 2);
-            const dy = pointer.y - (r.top + r.height / 2);
-            const d = Math.hypot(dx, dy) || 1;
-            const k = Math.min(1, d / REACH);
-            // Dentro del gato volteado el eje x está invertido.
-            eye.setX((dx / d) * MAX_X * k * (eye.mirrored ? facing : 1));
-            eye.setY((dy / d) * MAX_Y * k);
-          }
-        };
-        const queue = (): void => {
-          if (!queued) {
-            queued = true;
-            requestAnimationFrame(track);
-          }
-        };
-        window.addEventListener('pointermove', queue, { passive: true });
-        window.addEventListener('scroll', queue, { passive: true });
-        document.documentElement.addEventListener('pointerleave', queue);
-        cleanups.push(() => {
-          window.removeEventListener('pointermove', queue);
-          window.removeEventListener('scroll', queue);
-          document.documentElement.removeEventListener('pointerleave', queue);
-        });
+      // ---------- Movimiento reducido: estático ----------
+      if (reduce) {
+        if (walker) {
+          gsap.set(walker, { x: Math.max(0, window.innerWidth - walker.offsetWidth - 32) });
+          walker.addEventListener('click', say);
+          cleanups.push(() => walker.removeEventListener('click', say));
+        }
+        return () => cleanups.forEach((fn) => fn());
       }
 
-      // ---------- Parpadeo (logo + gato sentado) ----------
+      let facing = 1;
+      if (fine) cleanups.push(initEyes(walker, () => facing));
+      cleanups.push(initPeeks(fine));
+
+      // Parpadeo (logo, tarjetas y gato sentado).
       const eyeGroups = Array.from(document.querySelectorAll<SVGGElement>('[data-cat-eye]'));
       gsap.set(eyeGroups, { transformOrigin: '50% 50%' });
-      let blinkCall: gsap.core.Tween | undefined;
-      let state: CatState = 'sit';
-      const blink = (): void => {
-        if (state !== 'walk') {
-          const tl = gsap.timeline();
-          tl.to(eyeGroups, { scaleY: 0.08, duration: 0.07, ease: 'power2.in' }).to(eyeGroups, {
-            scaleY: 1,
-            duration: 0.14,
-            ease: 'power2.out',
-          });
-          if (Math.random() < 0.2) {
-            tl.to(eyeGroups, { scaleY: 0.08, duration: 0.07, ease: 'power2.in' }, '+=0.08').to(eyeGroups, {
-              scaleY: 1,
-              duration: 0.14,
-              ease: 'power2.out',
-            });
-          }
+      let blinkCall = gsap.delayedCall(1.8, function blink() {
+        if (state !== 'walk' && state !== 'sleep') {
+          gsap
+            .timeline()
+            .to(eyeGroups, { scaleY: 0.08, duration: 0.07, ease: 'power2.in' })
+            .to(eyeGroups, { scaleY: 1, duration: 0.14, ease: 'power2.out' });
         }
         blinkCall = gsap.delayedCall(2.5 + Math.random() * 4.5, blink);
-      };
-      blinkCall = gsap.delayedCall(1.8, blink);
-      cleanups.push(() => blinkCall?.kill());
+      });
+      cleanups.push(() => blinkCall.kill());
 
+      let state: CatState = 'sit';
       if (!walker) return () => cleanups.forEach((fn) => fn());
 
-      // ---------- Gato de abajo ----------
-      const flip = walker.querySelector<HTMLElement>('[data-cat-flip]')!;
-      const sitSvg = walker.querySelector<SVGSVGElement>('[data-pose="sit"]')!;
-      const walkSvg = walker.querySelector<SVGSVGElement>('[data-pose="walk"]')!;
-      const legs = (name: string) => walkSvg.querySelector<SVGLineElement>(`[data-cat-leg="${name}"]`)!;
+      // ---------- Piezas ----------
+      const q = <T extends Element>(sel: string): T => walker.querySelector<T>(sel)!;
+      const qa = <T extends Element>(sel: string): T[] => Array.from(walker.querySelectorAll<T>(sel));
+      const flip = q<HTMLElement>('[data-cat-flip]');
+      const jumper = q<HTMLElement>('[data-cat-jump]');
+      const shadow = q<HTMLElement>('[data-cat-shadow]');
+      const poses: Record<Pose, SVGSVGElement> = {
+        sit: q('[data-pose="sit"]'),
+        walk: q('[data-pose="walk"]'),
+        sleep: q('[data-pose="sleep"]'),
+      };
+      const legs = (n: string): SVGRectElement => q(`[data-cat-leg="${n}"]`);
       const pairA = [legs('near-front'), legs('far-back')];
       const pairB = [legs('near-back'), legs('far-front')];
       const allLegs = [...pairA, ...pairB];
-      const bob = walkSvg.querySelector<SVGGElement>('[data-cat-bob]')!;
-      const sitTail = sitSvg.querySelector<SVGGElement>('[data-cat-tail]')!;
-      const walkTail = walkSvg.querySelector<SVGGElement>('[data-cat-tail]')!;
-      const ears = Array.from(walker.querySelectorAll<SVGGElement>('[data-cat-ear]'));
-      const pupils = Array.from(walker.querySelectorAll<SVGEllipseElement>('[data-cat-pupil]'));
+      const bob = q<SVGGElement>('[data-cat-bob]');
+      const breath = q<SVGGElement>('[data-cat-breath]');
+      const sitTail = poses.sit.querySelector<SVGGElement>('[data-cat-tail]')!;
+      const walkTail = poses.walk.querySelector<SVGGElement>('[data-cat-tail]')!;
+      const sitHead = poses.sit.querySelector<SVGGElement>('[data-cat-head]')!;
+      const ears = qa<SVGGElement>('[data-cat-ear]');
+      const leftEars = ears.filter((_, i) => i % 2 === 0);
+      const rightEars = ears.filter((_, i) => i % 2 === 1);
+      const pupils = qa<SVGEllipseElement>('[data-cat-pupil]');
+      const zzz = qa<HTMLElement>('[data-cat-zzz] span');
 
-      allLegs.forEach((leg) => gsap.set(leg, { svgOrigin: origin(leg) }));
-      ears.forEach((ear) => gsap.set(ear, { svgOrigin: origin(ear) }));
-      gsap.set([sitTail, walkTail], { svgOrigin: (_i: number, el: Element) => origin(el) });
+      // Patas: giran desde la cadera (parte alta del rect).
+      gsap.set(allLegs, { transformOrigin: '50% 6%' });
+      [...ears, sitTail, walkTail, sitHead].forEach((el) => gsap.set(el, { svgOrigin: origin(el) }));
       gsap.set(pupils, { transformOrigin: '50% 50%' });
 
-      // Ciclo de patas (pares diagonales en oposición) + leve rebote.
-      const STEP = 0.28;
+      // ---------- Animaciones en bucle ----------
+      const STEP = 0.26;
       const walkTl = gsap.timeline({ repeat: -1, paused: true, defaults: { ease: 'sine.inOut', duration: STEP } });
       walkTl
-        .fromTo(pairA, { rotation: 22 }, { rotation: -22 }, 0)
-        .fromTo(pairB, { rotation: -22 }, { rotation: 22 }, 0)
-        .to(pairA, { rotation: 22 }, STEP)
-        .to(pairB, { rotation: -22 }, STEP)
-        .fromTo(bob, { y: 0 }, { y: -3, duration: STEP / 2, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 0)
-        .fromTo(walkTail, { rotation: -6 }, { rotation: 6, duration: STEP, yoyo: true, repeat: 1 }, 0);
+        .fromTo(pairA, { rotation: 24 }, { rotation: -24 }, 0)
+        .fromTo(pairB, { rotation: -24 }, { rotation: 24 }, 0)
+        .to(pairA, { rotation: 24 }, STEP)
+        .to(pairB, { rotation: -24 }, STEP)
+        .fromTo(bob, { y: 0 }, { y: -4, duration: STEP / 2, yoyo: true, repeat: 3 }, 0)
+        .fromTo(walkTail, { rotation: -8 }, { rotation: 8, yoyo: true, repeat: 1 }, 0);
 
-      // Cola del gato sentado.
-      const sitTailTween = gsap.fromTo(
+      const sitTailTl = gsap.fromTo(
         sitTail,
-        { rotation: -4 },
-        { rotation: 7, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 },
+        { rotation: -5 },
+        { rotation: 8, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1 },
       );
 
-      const setPoseVisible = (walk: boolean): void => {
-        // Cruce corto con un poco de blur para fundir las dos poses (emil-design-eng).
-        gsap.to(walk ? walkSvg : sitSvg, { autoAlpha: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out' });
-        gsap.to(walk ? sitSvg : walkSvg, { autoAlpha: 0, filter: 'blur(2px)', duration: 0.16, ease: 'power2.out' });
-      };
+      const sleepTl = gsap.timeline({ repeat: -1, paused: true });
+      gsap.set(breath, { svgOrigin: '130 162' });
+      sleepTl.fromTo(breath, { scaleY: 1 }, { scaleY: 1.04, duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0);
+      zzz.forEach((z, i) => {
+        sleepTl.fromTo(
+          z,
+          { autoAlpha: 0, x: 0, y: 0, scale: 0.7 },
+          { autoAlpha: 1, x: 14 + i * 6, y: -34 - i * 10, scale: 1 + i * 0.15, duration: 1.4, ease: 'sine.out' },
+          i * 1.05,
+        );
+        sleepTl.to(z, { autoAlpha: 0, duration: 0.4 }, i * 1.05 + 1.1);
+      });
 
-      const twitchEars = (): void => {
-        // Cada cabeza tiene oreja izquierda y derecha, en ese orden.
-        const left = ears.filter((_, i) => i % 2 === 0);
-        const right = ears.filter((_, i) => i % 2 === 1);
-        gsap
-          .timeline()
-          .to(left, { rotation: -14, duration: 0.09, ease: 'power2.out' })
-          .to(left, { rotation: 0, duration: 0.18, ease: 'power2.out' })
-          .to(right, { rotation: 14, duration: 0.09, ease: 'power2.out' }, 0.12)
-          .to(right, { rotation: 0, duration: 0.18, ease: 'power2.out' }, 0.21);
-      };
-
-      const setState = (next: CatState): void => {
-        if (next === state) return;
-        const prev = state;
-        state = next;
-        if (next === 'walk') {
-          sitTailTween.pause();
-          walkTl.play();
-          setPoseVisible(true);
-          gsap.to(pupils, { scaleX: 1, scaleY: 1, duration: 0.2 });
-        } else {
-          if (prev === 'walk') {
-            walkTl.pause();
-            gsap.to(allLegs, { rotation: 0, duration: 0.2, ease: 'power2.out' });
-            gsap.to(bob, { y: 0, duration: 0.2 });
-            setPoseVisible(false);
-            sitTailTween.play();
-          }
-          if (next === 'look') {
-            twitchEars();
-            gsap.to(pupils, { scaleX: 1.7, scaleY: 1.08, duration: 0.25, ease: 'power2.out' });
-          } else {
-            gsap.to(pupils, { scaleX: 1, scaleY: 1, duration: 0.3, ease: 'power2.out' });
-          }
+      // ---------- Poses y estados ----------
+      let pose: Pose = 'sit';
+      const setPose = (next: Pose): void => {
+        if (next === pose) return;
+        // Cruce corto con algo de blur para fundir poses (emil-design-eng).
+        gsap.to(poses[pose], { autoAlpha: 0, filter: 'blur(2px)', duration: 0.16, ease: 'power2.out' });
+        gsap.to(poses[next], { autoAlpha: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out' });
+        pose = next;
+        if (next === 'walk') walkTl.play();
+        else {
+          walkTl.pause();
+          gsap.to(allLegs, { rotation: 0, duration: 0.2 });
+          gsap.to(bob, { y: 0, duration: 0.2 });
+        }
+        if (next === 'sit') sitTailTl.play();
+        else sitTailTl.pause();
+        if (next === 'sleep') sleepTl.restart();
+        else {
+          sleepTl.pause();
+          gsap.to(zzz, { autoAlpha: 0, duration: 0.15 });
         }
       };
 
-      // Posición: el recorrido horizontal sigue el progreso del scroll de la página.
-      const xTo = gsap.quickTo(walker, 'x', { duration: 0.7, ease: 'power3.out' });
-      const maxX = (): number => Math.max(0, window.innerWidth - walker.offsetWidth - 8);
-      let idleTimer = 0;
-      let hovering = false;
+      const pupilScale = (sx: number, sy: number): void => {
+        gsap.to(pupils, { scaleX: sx, scaleY: sy, duration: 0.25, ease: 'power2.out' });
+      };
 
-      const st = ScrollTrigger.create({
-        start: 0,
-        end: 'max',
-        onUpdate: (self) => {
-          xTo(self.progress * maxX());
-          const dir = self.direction >= 0 ? 1 : -1;
+      const twitchEars = (): void => {
+        gsap
+          .timeline()
+          .to(leftEars, { rotation: -14, duration: 0.09, ease: 'power2.out' })
+          .to(leftEars, { rotation: 0, duration: 0.18, ease: 'power2.out' })
+          .to(rightEars, { rotation: 14, duration: 0.09, ease: 'power2.out' }, 0.12)
+          .to(rightEars, { rotation: 0, duration: 0.18, ease: 'power2.out' }, 0.21);
+      };
+
+      const headTo = gsap.quickTo(sitHead, 'rotation', { duration: 0.5, ease: 'power3.out' });
+
+      const setState = (next: CatState): void => {
+        if (next === state) return;
+        state = next;
+        switch (next) {
+          case 'walk':
+            setPose('walk');
+            pupilScale(1, 1);
+            headTo(0);
+            break;
+          case 'sit':
+            setPose('sit');
+            pupilScale(1, 1);
+            headTo(0);
+            break;
+          case 'look':
+            setPose('sit');
+            pupilScale(1.6, 1.06);
+            twitchEars();
+            break;
+          case 'alert':
+            setPose('sit');
+            pupilScale(0.55, 1.12);
+            headTo(0);
+            gsap
+              .timeline({
+                onComplete: () => {
+                  if (state === 'alert') setState('sit');
+                },
+              })
+              .to([...leftEars], { rotation: 8, duration: 0.12, ease: 'power2.out' }, 0)
+              .to([...rightEars], { rotation: -8, duration: 0.12, ease: 'power2.out' }, 0)
+              .to(jumper, { y: -10, duration: 0.14, ease: 'power2.out' }, 0)
+              .to(jumper, { y: 0, duration: 0.2, ease: 'power2.in' }, 0.14)
+              .to(ears, { rotation: 0, duration: 0.3, ease: 'power2.out' }, 0.7);
+            break;
+          case 'sleep':
+            setPose('sleep');
+            headTo(0);
+            break;
+          case 'jump':
+            break;
+        }
+      };
+
+      // ---------- Movimiento ----------
+      const width = (): number => walker.offsetWidth;
+      const maxX = (): number => Math.max(0, window.innerWidth - width() - 8);
+      let x = fine ? window.innerWidth * 0.08 : 12;
+      let targetX = x;
+      let lastActivity = performance.now();
+      let lastMove = 0;
+      let stopTimer = 0;
+      let pawDistance = 0;
+      let pawSide = 0;
+
+      const activity = (): void => {
+        lastActivity = performance.now();
+        if (state === 'sleep') setState('alert');
+      };
+
+      // Scroll: empuja el objetivo en la dirección del scroll.
+      let lastScroll = window.scrollY;
+      const onScroll = (): void => {
+        const dy = window.scrollY - lastScroll;
+        lastScroll = window.scrollY;
+        if (!dy) return;
+        targetX = gsap.utils.clamp(0, maxX(), targetX + dy * 0.55);
+        activity();
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      // Cursor: el gato lo persigue a lo largo del suelo.
+      const onPointer = (): void => {
+        activity();
+        if (fine && !node) targetX = gsap.utils.clamp(0, maxX(), pointer.x - width() / 2);
+      };
+      window.addEventListener('pointermove', onPointer, { passive: true });
+
+      // Clic → salto + miau.
+      const jump = (): void => {
+        activity();
+        if (state === 'jump') return;
+        setState('jump');
+        setPose('walk');
+        walkTl.pause();
+        gsap.set(pairA, { rotation: -30 });
+        gsap.set(pairB, { rotation: 30 });
+        say();
+        gsap
+          .timeline({
+            onComplete: () => {
+              state = 'sit';
+              setState('look');
+            },
+          })
+          .to(jumper, { scaleY: 0.88, scaleX: 1.06, transformOrigin: '50% 100%', duration: 0.08, ease: 'power2.out' })
+          .to(jumper, { y: -64, scaleY: 1.06, scaleX: 0.96, duration: 0.3, ease: 'power2.out' })
+          .to(shadow, { scale: 0.6, opacity: 0.4, duration: 0.3, ease: 'power2.out' }, '<')
+          .to(jumper, { y: 0, scaleY: 1, scaleX: 1, duration: 0.26, ease: 'power2.in' })
+          .to(shadow, { scale: 1, opacity: 1, duration: 0.26, ease: 'power2.in' }, '<')
+          .to(allLegs, { rotation: 0, duration: 0.15 }, '>-0.05')
+          .to(jumper, { scaleY: 0.92, scaleX: 1.05, duration: 0.07, ease: 'power2.out' })
+          .to(jumper, { scaleY: 1, scaleX: 1, duration: 0.18, ease: 'power2.out' });
+      };
+      walker.addEventListener('click', jump);
+
+      // Huellas.
+      const pawsLayer = document.querySelector<HTMLElement>('[data-paws]');
+      const pawPool: HTMLElement[] = [];
+      let pawIndex = 0;
+      if (pawsLayer) {
+        for (let i = 0; i < 14; i++) {
+          const p = document.createElement('span');
+          p.className = 'paw';
+          pawsLayer.appendChild(p);
+          pawPool.push(p);
+        }
+      }
+      const dropPaw = (): void => {
+        const p = pawPool[pawIndex];
+        if (!p) return;
+        pawIndex = (pawIndex + 1) % pawPool.length;
+        const w = width();
+        const px = x + w * (facing > 0 ? 0.55 : 0.45) + (pawSide ? 5 : -5);
+        pawSide ^= 1;
+        gsap.killTweensOf(p);
+        gsap.fromTo(p, { x: px, opacity: 0.85 }, { opacity: 0, duration: 1.8, ease: 'power1.in' });
+      };
+
+      // Nodo de datos que cae.
+      let node: { el: HTMLElement; x: number; landed: boolean } | null = null;
+      let nodeCall: gsap.core.Tween | undefined;
+      const scheduleNode = (): void => {
+        nodeCall = gsap.delayedCall(gsap.utils.random(14, 26), dropNode);
+      };
+      const dropNode = (): void => {
+        if (document.hidden || node || state === 'jump') {
+          scheduleNode();
+          return;
+        }
+        const el = document.createElement('span');
+        el.className = 'data-node';
+        el.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(el);
+        const nx = gsap.utils.clamp(40, window.innerWidth - 60, x + width() / 2 + gsap.utils.random(-260, 260));
+        const floorY = walker.getBoundingClientRect().bottom - 14;
+        node = { el, x: nx, landed: false };
+        gsap.fromTo(
+          el,
+          { x: nx, y: -30 },
+          {
+            y: floorY,
+            duration: 1.3,
+            ease: 'bounce.out',
+            onComplete: () => {
+              if (node) node.landed = true;
+            },
+          },
+        );
+        activity();
+      };
+      const playWithNode = (): void => {
+        if (!node) return;
+        const { el } = node;
+        node = null;
+        jump();
+        gsap.to(el, {
+          x: `+=${facing * gsap.utils.random(140, 220)}`,
+          y: '-=40',
+          duration: 0.5,
+          ease: 'power2.out',
+        });
+        gsap.to(el, { y: '+=40', duration: 0.45, ease: 'bounce.out', delay: 0.5 });
+        gsap.to(el, { opacity: 0, duration: 0.6, delay: 0.9, onComplete: () => el.remove() });
+        scheduleNode();
+      };
+      scheduleNode();
+
+      // Bucle principal.
+      const tick = (_time: number, deltaMs: number): void => {
+        const dt = Math.min(0.05, deltaMs / 1000);
+        const now = performance.now();
+        if (state === 'jump' || state === 'alert') return;
+
+        const w = width();
+        const goal = node?.landed ? gsap.utils.clamp(0, maxX(), node.x - w / 2) : targetX;
+        const dx = goal - x;
+        const threshold = node?.landed ? w * 0.18 : w * 0.3;
+
+        if (Math.abs(dx) > threshold || (state === 'walk' && Math.abs(dx) > 4)) {
+          if (state === 'sleep') return;
+          const speed = Math.min(fine ? 230 : 300, Math.abs(dx) * 2.4 + 40);
+          const step = Math.sign(dx) * Math.min(Math.abs(dx), speed * dt);
+          x += step;
+          pawDistance += Math.abs(step);
+          if (pawDistance > w * 0.18) {
+            pawDistance = 0;
+            dropPaw();
+          }
+          const dir = dx > 0 ? 1 : -1;
           if (dir !== facing) {
             facing = dir;
             gsap.set(flip, { scaleX: facing });
           }
-          const v = Math.abs(self.getVelocity());
-          walkTl.timeScale(gsap.utils.clamp(0.7, 2.2, v / 900));
+          walkTl.timeScale(gsap.utils.clamp(0.8, 1.8, speed / 160));
+          lastMove = now;
+          window.clearTimeout(stopTimer);
           setState('walk');
-          window.clearTimeout(idleTimer);
-          idleTimer = window.setTimeout(() => setState(hovering ? 'look' : 'sit'), IDLE_MS);
-        },
-        onRefresh: (self) => gsap.set(walker, { x: self.progress * maxX() }),
-      });
-      gsap.set(walker, { x: st.progress * maxX() });
+          gsap.set(walker, { x });
+          return;
+        }
 
-      // Cursor encima: mira y mueve las orejas.
-      const onEnter = (): void => {
-        hovering = true;
-        if (state === 'walk') twitchEars();
-        else setState('look');
+        if (node?.landed) {
+          playWithNode();
+          return;
+        }
+
+        if (state === 'walk' && now - lastMove > 120) setState('sit');
+
+        // Mirar al cursor cuando está cerca.
+        if ((state === 'sit' || state === 'look') && fine && pointer.active) {
+          const r = walker.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height * 0.35;
+          const d = Math.hypot(pointer.x - cx, pointer.y - cy);
+          if (d < LOOK_DIST) {
+            setState('look');
+            headTo(gsap.utils.clamp(-14, 14, ((pointer.x - cx) / LOOK_DIST) * 14));
+          } else if (state === 'look') {
+            setState('sit');
+          }
+        }
+
+        if (state !== 'sleep' && now - lastActivity > SLEEP_MS) setState('sleep');
       };
-      const onLeave = (): void => {
-        hovering = false;
-        if (state === 'look') setState('sit');
+      gsap.ticker.add(tick);
+      gsap.set(walker, { x });
+
+      const onResize = (): void => {
+        x = Math.min(x, maxX());
+        targetX = Math.min(targetX, maxX());
+        gsap.set(walker, { x });
       };
-      if (fine) {
-        walker.addEventListener('pointerenter', onEnter);
-        walker.addEventListener('pointerleave', onLeave);
-      }
+      window.addEventListener('resize', onResize);
 
       cleanups.push(() => {
-        window.clearTimeout(idleTimer);
-        walker.removeEventListener('pointerenter', onEnter);
-        walker.removeEventListener('pointerleave', onLeave);
-        st.kill();
+        gsap.ticker.remove(tick);
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('pointermove', onPointer);
+        window.removeEventListener('resize', onResize);
+        walker.removeEventListener('click', jump);
+        window.clearTimeout(stopTimer);
+        nodeCall?.kill();
+        node?.el.remove();
+        pawPool.forEach((p) => p.remove());
         walkTl.kill();
-        sitTailTween.kill();
+        sitTailTl.kill();
+        sleepTl.kill();
       });
 
       return () => cleanups.forEach((fn) => fn());

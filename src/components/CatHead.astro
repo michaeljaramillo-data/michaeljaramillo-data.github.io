@@ -1,41 +1,58 @@
 ---
 /**
- * Cabeza del gato (coordenadas propias: centro ≈ 100,70; orejas arriba en y≈9).
- * Orejas separadas para poder moverlas; ojos con pupila rasgada.
+ * Cabeza del gato (coordenadas propias: centro ≈ 100,70; orejas arriba en y≈6).
+ * Orejas separadas para moverlas; ojos grandes con resplandor y pupila rasgada.
+ * closed: ojos cerrados (dormido).
  */
 interface Props {
   whiskers?: boolean;
+  closed?: boolean;
 }
-const { whiskers = true } = Astro.props;
+const { whiskers = true, closed = false } = Astro.props;
 ---
 
-<g class="cat__headgroup">
-  <g class="cat__ear" data-cat-ear data-origin="76 36">
-    <path class="cat__ear-out" d="M58 44 L 66 9 L 94 32 Z" />
-    <path class="cat__ear-in" d="M68 20 L 70 34 L 81 30 Z" />
+<g class="cat__headgroup" data-cat-head data-origin="100 104">
+  <g class="cat__ear" data-cat-ear data-origin="76 38">
+    <path class="cat__ear-out" d="M56 48 L 63 5 L 96 32 Z"></path>
+    <path class="cat__ear-in" d="M66 18 L 69 36 L 82 31 Z"></path>
   </g>
-  <g class="cat__ear" data-cat-ear data-origin="124 36">
-    <path class="cat__ear-out" d="M142 44 L 134 9 L 106 32 Z" />
-    <path class="cat__ear-in" d="M132 20 L 130 34 L 119 30 Z" />
+  <g class="cat__ear" data-cat-ear data-origin="124 38">
+    <path class="cat__ear-out" d="M144 48 L 137 5 L 104 32 Z"></path>
+    <path class="cat__ear-in" d="M134 18 L 131 36 L 118 31 Z"></path>
   </g>
   <path
     class="cat__head"
-    d="M60 82 C 54 64 55 44 64 33 Q 100 21 136 33 C 145 44 146 64 140 82 C 134 104 117 114 100 114 C 83 114 66 104 60 82 Z"
-  />
-  <g class="cat__eye" data-cat-eye>
-    <ellipse class="cat__iris" cx="82" cy="70" rx="11" ry="9.5" />
-    <ellipse class="cat__pupil" cx="82" cy="70" rx="3.2" ry="7.6" data-cat-pupil />
-    <circle class="cat__glint" cx="85.5" cy="66" r="1.6" />
-  </g>
-  <g class="cat__eye" data-cat-eye>
-    <ellipse class="cat__iris" cx="118" cy="70" rx="11" ry="9.5" />
-    <ellipse class="cat__pupil" cx="118" cy="70" rx="3.2" ry="7.6" data-cat-pupil />
-    <circle class="cat__glint" cx="121.5" cy="66" r="1.6" />
-  </g>
-  <path class="cat__nose" d="M96 87 L 104 87 L 100 92 Z" />
+    d="M58 82 C 52 63 53 43 63 32 Q 100 20 137 32 C 147 43 148 63 142 82 C 136 105 118 115 100 115 C 82 115 64 105 58 82 Z"
+  ></path>
+  {
+    closed ? (
+      <g class="cat__sleepy">
+        <path d="M70 72 Q 81 80 92 72" />
+        <path d="M108 72 Q 119 80 130 72" />
+      </g>
+    ) : (
+      <>
+        <g class="cat__eyeglows" filter="url(#cat-eye-glow)">
+          <ellipse cx="81" cy="70" rx="13" ry="11.5"></ellipse>
+          <ellipse cx="119" cy="70" rx="13" ry="11.5"></ellipse>
+        </g>
+        <g class="cat__eye" data-cat-eye>
+          <ellipse class="cat__iris" cx="81" cy="70" rx="12.5" ry="11"></ellipse>
+          <ellipse class="cat__pupil" cx="81" cy="70" rx="3.6" ry="8.6" data-cat-pupil></ellipse>
+          <circle class="cat__glint" cx="85" cy="65" r="2"></circle>
+        </g>
+        <g class="cat__eye" data-cat-eye>
+          <ellipse class="cat__iris" cx="119" cy="70" rx="12.5" ry="11"></ellipse>
+          <ellipse class="cat__pupil" cx="119" cy="70" rx="3.6" ry="8.6" data-cat-pupil></ellipse>
+          <circle class="cat__glint" cx="123" cy="65" r="2"></circle>
+        </g>
+      </>
+    )
+  }
+  <path class="cat__nose" d="M96 88 L 104 88 L 100 93 Z"></path>
   {
     whiskers && (
-      <path class="cat__whiskers" d="M88 92 L 62 88 M88 96 L 63 99 M112 92 L 138 88 M112 96 L 137 99" />
+      <path class="cat__whiskers" d="M88 93 L 58 88 M88 97 L 59 101 M112 93 L 142 88 M112 97 L 141 101" />
     )
   }
 </g>

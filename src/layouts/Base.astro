@@ -18,6 +18,7 @@ import es from '../i18n/es.json';
     <!-- Idioma guardado antes del primer pintado (inline → hasheado por la CSP de Astro). -->
     <script is:inline>
       document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-pending');
       try {
         var l = localStorage.getItem('lang');
         if (l !== 'es' && l !== 'en') l = (navigator.language || '').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';

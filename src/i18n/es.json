@@ -69,5 +69,8 @@
         "body": "Texto de relleno sobre contar el resultado."
       }
     ]
+  },
+  "cat": {
+    "meow": "¡Miau!"
   }
 }

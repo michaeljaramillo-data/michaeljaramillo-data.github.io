@@ -16,7 +16,7 @@ function webglAvailable(): boolean {
   }
 }
 
-export function initBackground(canvas: HTMLCanvasElement, getState: () => number): void {
+export function initBackground(canvas: HTMLCanvasElement, getState: () => number, labels?: HTMLElement | null): void {
   const wantNodes = new URLSearchParams(window.location.search).get('bg') === 'nodes';
 
   // Un canvas que ya tuvo contexto WebGL no admite 2D: se sustituye por uno nuevo.
@@ -33,7 +33,7 @@ export function initBackground(canvas: HTMLCanvasElement, getState: () => number
 
   import('./field')
     .then(({ initField }) => {
-      const field = initField(canvas, { reduced: prefersReducedMotion(), getState });
+      const field = initField(canvas, { reduced: prefersReducedMotion(), getState, labels });
       if (!field) {
         fallback();
         return;
