@@ -19,9 +19,55 @@
     "label": "Principal",
     "home": "Volver al inicio",
     "projects": "Proyectos",
+    "process": "Cómo trabajo",
     "skills": "Habilidades",
     "about": "Sobre mí",
     "contact": "Contacto"
   },
-  "placeholder": "Sección en preparación."
+  "placeholder": "Sección en preparación.",
+  "fake": "Relleno ficticio",
+  "projects": {
+    "title": "Proyectos",
+    "intro": "Contenido de relleno inventado, solo para probar el diseño y las transiciones. Ningún dato es real.",
+    "items": [
+      {
+        "title": "Ejemplo A: panel de una tienda imaginaria",
+        "body": "Texto de relleno. Un tablero que no existe, con métricas que nadie ha medido."
+      },
+      {
+        "title": "Ejemplo B: limpieza de un dataset de juguete",
+        "body": "Texto de relleno para comprobar cómo se ve una tarjeta mediana."
+      },
+      {
+        "title": "Ejemplo C: pronóstico de mentira",
+        "body": "Texto de relleno. Aquí irá un caso real y anonimizado."
+      },
+      {
+        "title": "Ejemplo D: informe automático de prueba",
+        "body": "Texto de relleno para la tarjeta ancha del bento."
+      }
+    ]
+  },
+  "process": {
+    "title": "Cómo trabajo",
+    "intro": "Pasos provisionales, escritos solo para medir el ritmo de la sección.",
+    "steps": [
+      {
+        "title": "Paso de ejemplo 1",
+        "body": "Texto de relleno sobre entender la pregunta."
+      },
+      {
+        "title": "Paso de ejemplo 2",
+        "body": "Texto de relleno sobre ordenar los datos."
+      },
+      {
+        "title": "Paso de ejemplo 3",
+        "body": "Texto de relleno sobre analizar."
+      },
+      {
+        "title": "Paso de ejemplo 4",
+        "body": "Texto de relleno sobre contar el resultado."
+      }
+    ]
+  }
 }

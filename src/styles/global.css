@@ -96,8 +96,8 @@ p {
   transform: none;
 }
 
-/* ---------- Fondo de nodos ---------- */
-.nodes {
+/* ---------- Fondo (Three.js o nodos 2D) ---------- */
+.bg {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -257,27 +257,6 @@ main {
   margin-top: clamp(1.75rem, 4vh, 2.5rem);
 }
 
-.hero__cat {
-  position: absolute;
-  right: var(--pad-x);
-  bottom: 0;
-  width: clamp(7.5rem, 17vw, 13.5rem);
-  pointer-events: none;
-}
-
-.hero__cat .cat {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-@media (max-width: 720px) {
-  .hero__cat {
-    width: 6.5rem;
-    right: 1rem;
-  }
-}
-
 /* ---------- Gato ---------- */
 .cat {
   overflow: visible;
@@ -285,6 +264,7 @@ main {
 
 .cat__body,
 .cat__head,
+.cat__ear-out,
 .cat__paws ellipse {
   fill: #050609;
   stroke: #2b3340;
@@ -327,7 +307,7 @@ main {
   opacity: 0.85;
 }
 
-.cat__whiskers path {
+.cat__whiskers {
   fill: none;
   stroke: #3a4352;
   stroke-width: 0.9;
@@ -451,22 +431,205 @@ main {
   }
 }
 
-/* ---------- Secciones (vacías por ahora) ---------- */
-.placeholder {
-  min-height: 70svh;
-  padding: clamp(4rem, 10vh, 7rem) var(--pad-x);
-  border-top: 1px solid var(--line);
-  background: rgb(11 14 19 / 0.55);
+/* ---------- Secciones ---------- */
+.section {
+  padding: clamp(5rem, 14vh, 9rem) var(--pad-x);
 }
 
-.placeholder h2 {
-  font-size: clamp(1.75rem, 4vw, 3rem);
+.section--empty {
+  min-height: 60svh;
+}
+
+.section__inner {
+  max-width: 72rem;
+  will-change: transform, opacity;
+}
+
+.section__head {
+  max-width: 44rem;
+  margin-bottom: clamp(2rem, 5vh, 3rem);
+}
+
+.section h2 {
+  font-size: clamp(2rem, 4.6vw, 3.5rem);
   font-weight: 620;
   letter-spacing: -0.03em;
-  line-height: 1.05;
+  line-height: 1.02;
 }
 
-.placeholder p {
-  margin-top: 0.75rem;
+.section h2 + p {
+  margin-top: 0.9rem;
   color: var(--text-muted);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  max-width: 52ch;
+}
+
+.section h3 {
+  margin: 0.9rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.section h3 + p {
+  margin-top: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.975rem;
+  text-wrap: pretty;
+}
+
+/* Etiqueta que marca el contenido como ficticio. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.6rem;
+  padding: 0 0.6rem;
+  border: 1px solid #4a5235;
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 560;
+  letter-spacing: 0.01em;
+}
+
+/* Bento de proyectos (provisional). */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: minmax(11rem, auto);
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card,
+.step {
+  padding: 1.4rem 1.5rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgb(18 23 33 / 0.82);
+}
+
+.card--0 {
+  grid-column: span 4;
+  grid-row: span 2;
+}
+.card--1 {
+  grid-column: span 2;
+}
+.card--2 {
+  grid-column: span 2;
+}
+.card--3 {
+  grid-column: span 6;
+}
+
+/* Pasos (provisional). */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 900px) {
+  .bento {
+    grid-template-columns: 1fr 1fr;
+  }
+  .card--0,
+  .card--3 {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+  .card--1,
+  .card--2 {
+    grid-column: span 1;
+  }
+  .steps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .bento,
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .card--1,
+  .card--2 {
+    grid-column: auto;
+  }
+  .card--0,
+  .card--3 {
+    grid-column: auto;
+  }
+}
+
+/* ---------- Gato caminante ---------- */
+.cat-walker {
+  --cat-w: 8.5rem;
+  position: fixed;
+  left: 0;
+  bottom: 0.5rem;
+  z-index: 40;
+  width: var(--cat-w);
+  height: calc(var(--cat-w) * 0.86);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cat-walker {
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .cat-walker {
+    --cat-w: 5.25rem;
+  }
+}
+
+.cat-walker__flip {
+  position: absolute;
+  inset: 0;
+}
+
+.cat-walker .cat {
+  position: absolute;
+  bottom: 0;
+  display: block;
+}
+
+.cat--sit {
+  left: 50%;
+  height: 100%;
+  width: auto;
+  translate: -50% 0;
+}
+
+.cat--walk {
+  left: 0;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.cat__legs line {
+  stroke: #050609;
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+
+.cat__legs--far line {
+  stroke: #0b0d12;
+}
+
+.cat__legs {
+  filter: drop-shadow(0 0 0.75px #2b3340) drop-shadow(0 0 0.75px #2b3340);
 }

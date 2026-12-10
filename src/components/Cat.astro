@@ -1,74 +1,78 @@
 ---
 /**
  * Gato negro original (dibujo propio, no basado en ningún personaje).
- * - variant "full": sentado, con cola (hero).
  * - variant "head": solo la cabeza (marca del header).
- * Los ojos siguen el cursor, parpadean y la cola se mece: ver src/scripts/cat.ts.
+ * - variant "walker": vive abajo de la pantalla con dos poses:
+ *   sentado (de frente) y caminando (de lado, con la cabeza mirando al frente).
+ * Comportamiento en src/scripts/cat.ts.
  */
+import CatHead from './CatHead.astro';
+
 interface Props {
-  variant?: 'full' | 'head';
+  variant?: 'head' | 'walker';
   class?: string;
 }
-const { variant = 'full', class: className = '' } = Astro.props;
-const isFull = variant === 'full';
-const viewBox = isFull ? '0 0 210 240' : '52 4 96 114';
+const { variant = 'walker', class: className = '' } = Astro.props;
 ---
 
-<svg
-  class:list={['cat', `cat--${variant}`, className]}
-  viewBox={viewBox}
-  xmlns="http://www.w3.org/2000/svg"
-  aria-hidden="true"
-  focusable="false"
-  data-cat
->
-  {
-    isFull && (
-      <g class="cat__tail" data-cat-tail>
-        <path d="M138 224 C 176 230 196 206 186 178 C 179 158 160 156 164 138" />
-      </g>
-    )
-  }
-  {
-    isFull && (
-      <path
-        class="cat__body"
-        d="M74 100 C 56 128 47 170 51 205 C 53 222 62 231 77 231 L 123 231 C 138 231 147 222 149 205 C 153 170 144 128 126 100 Z"
-      />
-    )
-  }
-  {
-    isFull && (
-      <g class="cat__paws">
-        <ellipse cx="84" cy="229" rx="14" ry="7" />
-        <ellipse cx="116" cy="229" rx="14" ry="7" />
-        <path class="cat__crease" d="M100 206 L 100 228" />
-      </g>
-    )
-  }
-  <path
-    class="cat__head"
-    d="M60 82 C 54 64 56 46 62 32 L 66 9 L 87 29 Q 100 25 113 29 L 134 9 L 138 32 C 144 46 146 64 140 82 C 134 104 117 114 100 114 C 83 114 66 104 60 82 Z"
-  />
-  <path class="cat__ear-in" d="M68 19 L 70 34 L 80 30 Z M132 19 L 130 34 L 120 30 Z" />
-  <g class="cat__eyes" data-cat-eyes>
-    <g class="cat__eye" data-cat-eye>
-      <ellipse class="cat__iris" cx="82" cy="70" rx="11" ry="9.5" />
-      <ellipse class="cat__pupil" cx="82" cy="70" rx="3.2" ry="7.6" data-cat-pupil />
-      <circle class="cat__glint" cx="85.5" cy="66" r="1.6" />
-    </g>
-    <g class="cat__eye" data-cat-eye>
-      <ellipse class="cat__iris" cx="118" cy="70" rx="11" ry="9.5" />
-      <ellipse class="cat__pupil" cx="118" cy="70" rx="3.2" ry="7.6" data-cat-pupil />
-      <circle class="cat__glint" cx="121.5" cy="66" r="1.6" />
-    </g>
-  </g>
-  <path class="cat__nose" d="M96 87 L 104 87 L 100 92 Z" />
-  {
-    isFull && (
-      <g class="cat__whiskers">
-        <path d="M88 92 L 62 88 M88 96 L 63 99 M112 92 L 138 88 M112 96 L 137 99" />
-      </g>
-    )
-  }
-</svg>
+{
+  variant === 'head' ? (
+    <svg
+      class:list={['cat', 'cat--head', className]}
+      viewBox="52 4 96 114"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      focusable="false"
+      data-cat
+    >
+      <CatHead whiskers={false} />
+    </svg>
+  ) : (
+    <div class:list={['cat-walker', className]} data-cat-walker aria-hidden="true">
+      <div class="cat-walker__flip" data-cat-flip>
+        {/* Pose: sentado */}
+        <svg class="cat cat--sit" viewBox="0 0 210 240" xmlns="http://www.w3.org/2000/svg" focusable="false" data-cat data-pose="sit">
+          <g class="cat__tail" data-cat-tail data-origin="138 224">
+            <path d="M138 224 C 176 230 196 206 186 178 C 179 158 160 156 164 138" />
+          </g>
+          <path
+            class="cat__body"
+            d="M74 100 C 56 128 47 170 51 205 C 53 222 62 231 77 231 L 123 231 C 138 231 147 222 149 205 C 153 170 144 128 126 100 Z"
+          />
+          <g class="cat__paws">
+            <ellipse cx="84" cy="229" rx="14" ry="7" />
+            <ellipse cx="116" cy="229" rx="14" ry="7" />
+            <path class="cat__crease" d="M100 206 L 100 228" />
+          </g>
+          <CatHead />
+        </svg>
+
+        {/* Pose: caminando (mira hacia la derecha) */}
+        <svg class="cat cat--walk" viewBox="0 0 250 160" xmlns="http://www.w3.org/2000/svg" focusable="false" data-cat data-pose="walk">
+          <g data-cat-bob>
+            <g class="cat__tail" data-cat-tail data-origin="62 84">
+              <path d="M62 84 C 34 78 26 52 38 30 C 44 20 54 20 56 28" />
+            </g>
+            {/* Patas del lado lejano (detrás del cuerpo) */}
+            <g class="cat__legs cat__legs--far">
+              <line data-cat-leg="far-back" data-origin="84 96" x1="84" y1="96" x2="84" y2="148" />
+              <line data-cat-leg="far-front" data-origin="164 96" x1="164" y1="96" x2="164" y2="148" />
+            </g>
+            <path
+              class="cat__body"
+              d="M58 90 C 58 70 86 62 120 62 C 146 62 160 56 170 42 L 196 46 C 199 76 190 110 152 116 C 112 119 58 113 58 90 Z"
+            />
+            {/* Patas del lado cercano */}
+            <g class="cat__legs">
+              <line data-cat-leg="near-back" data-origin="74 100" x1="74" y1="100" x2="74" y2="150" />
+              <line data-cat-leg="near-front" data-origin="156 100" x1="156" y1="100" x2="156" y2="150" />
+            </g>
+            <g transform="translate(118 -2) scale(0.62)">
+              <CatHead whiskers={false} />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  )
+}

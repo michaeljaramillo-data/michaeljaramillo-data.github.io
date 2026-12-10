@@ -4,18 +4,22 @@ import Cat from '../components/Cat.astro';
 import LangToggle from '../components/LangToggle.astro';
 import es from '../i18n/es.json';
 
-const sections = [
+const nav = [
   { id: 'proyectos', key: 'projects' },
+  { id: 'como-trabajo', key: 'process' },
   { id: 'habilidades', key: 'skills' },
   { id: 'sobre-mi', key: 'about' },
   { id: 'contacto', key: 'contact' },
 ] as const;
+
+// Secciones aún sin contenido (solo título + aviso).
+const empty = nav.slice(2);
 ---
 
 <Base>
   <a class="skip-link" href="#contenido" data-i18n="skip">{es.skip}</a>
 
-  <canvas class="nodes" data-nodes aria-hidden="true"></canvas>
+  <canvas class="bg" data-bg aria-hidden="true"></canvas>
 
   <!-- Header fijo: aparece cuando el hero se recoge al hacer scroll. -->
   <header class="site-header" data-header>
@@ -27,7 +31,7 @@ const sections = [
       <nav class="site-nav" aria-label={es.nav.label} data-i18n-attr="aria-label:nav.label">
         <ul>
           {
-            sections.map((s) => (
+            nav.map((s) => (
               <li>
                 <a href={`#${s.id}`} data-i18n={`nav.${s.key}`}>
                   {es.nav[s.key]}
@@ -59,23 +63,71 @@ const sections = [
           <a class="btn btn--ghost" href="#contacto" data-i18n="hero.ctaSecondary">{es.hero.ctaSecondary}</a>
         </div>
       </div>
+    </section>
 
-      <div class="hero__cat" data-hero-cat>
-        <Cat variant="full" />
+    <!-- PROVISIONAL: contenido ficticio solo para probar transiciones y fondo. -->
+    <section class="section" id="proyectos" aria-labelledby="h-proyectos" data-section data-bg-state="1">
+      <div class="section__inner" data-section-inner>
+        <header class="section__head">
+          <h2 id="h-proyectos" data-reveal data-i18n="projects.title">{es.projects.title}</h2>
+          <p data-reveal data-i18n="projects.intro">{es.projects.intro}</p>
+        </header>
+        <ul class="bento" role="list">
+          {
+            es.projects.items.map((item, i) => (
+              <li class={`card card--${i}`} data-reveal>
+                <span class="tag" data-i18n="fake">
+                  {es.fake}
+                </span>
+                <h3 data-i18n={`projects.items.${i}.title`}>{item.title}</h3>
+                <p data-i18n={`projects.items.${i}.body`}>{item.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="como-trabajo" aria-labelledby="h-como-trabajo" data-section data-bg-state="2">
+      <div class="section__inner" data-section-inner>
+        <header class="section__head">
+          <h2 id="h-como-trabajo" data-reveal data-i18n="process.title">{es.process.title}</h2>
+          <p data-reveal data-i18n="process.intro">{es.process.intro}</p>
+        </header>
+        <ol class="steps">
+          {
+            es.process.steps.map((step, i) => (
+              <li class="step" data-reveal>
+                <span class="tag" data-i18n="fake">
+                  {es.fake}
+                </span>
+                <h3 data-i18n={`process.steps.${i}.title`}>{step.title}</h3>
+                <p data-i18n={`process.steps.${i}.body`}>{step.body}</p>
+              </li>
+            ))
+          }
+        </ol>
       </div>
     </section>
 
     {
-      sections.map((s) => (
-        <section class="placeholder" id={s.id} aria-labelledby={`h-${s.id}`}>
-          <h2 id={`h-${s.id}`} data-i18n={`nav.${s.key}`}>
-            {es.nav[s.key]}
-          </h2>
-          <p data-i18n="placeholder">{es.placeholder}</p>
+      empty.map((s) => (
+        <section class="section section--empty" id={s.id} aria-labelledby={`h-${s.id}`} data-section>
+          <div class="section__inner" data-section-inner>
+            <h2 id={`h-${s.id}`} data-reveal data-i18n={`nav.${s.key}`}>
+              {es.nav[s.key]}
+            </h2>
+            <p data-reveal data-i18n="placeholder">
+              {es.placeholder}
+            </p>
+          </div>
         </section>
       ))
     }
   </main>
+
+  <!-- Gato que vive abajo y camina con el scroll. -->
+  <Cat variant="walker" />
 
   <script>
     import '../scripts/main';

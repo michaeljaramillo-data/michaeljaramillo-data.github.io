@@ -1,0 +1,41 @@
+---
+/**
+ * Cabeza del gato (coordenadas propias: centro ≈ 100,70; orejas arriba en y≈9).
+ * Orejas separadas para poder moverlas; ojos con pupila rasgada.
+ */
+interface Props {
+  whiskers?: boolean;
+}
+const { whiskers = true } = Astro.props;
+---
+
+<g class="cat__headgroup">
+  <g class="cat__ear" data-cat-ear data-origin="76 36">
+    <path class="cat__ear-out" d="M58 44 L 66 9 L 94 32 Z" />
+    <path class="cat__ear-in" d="M68 20 L 70 34 L 81 30 Z" />
+  </g>
+  <g class="cat__ear" data-cat-ear data-origin="124 36">
+    <path class="cat__ear-out" d="M142 44 L 134 9 L 106 32 Z" />
+    <path class="cat__ear-in" d="M132 20 L 130 34 L 119 30 Z" />
+  </g>
+  <path
+    class="cat__head"
+    d="M60 82 C 54 64 55 44 64 33 Q 100 21 136 33 C 145 44 146 64 140 82 C 134 104 117 114 100 114 C 83 114 66 104 60 82 Z"
+  />
+  <g class="cat__eye" data-cat-eye>
+    <ellipse class="cat__iris" cx="82" cy="70" rx="11" ry="9.5" />
+    <ellipse class="cat__pupil" cx="82" cy="70" rx="3.2" ry="7.6" data-cat-pupil />
+    <circle class="cat__glint" cx="85.5" cy="66" r="1.6" />
+  </g>
+  <g class="cat__eye" data-cat-eye>
+    <ellipse class="cat__iris" cx="118" cy="70" rx="11" ry="9.5" />
+    <ellipse class="cat__pupil" cx="118" cy="70" rx="3.2" ry="7.6" data-cat-pupil />
+    <circle class="cat__glint" cx="121.5" cy="66" r="1.6" />
+  </g>
+  <path class="cat__nose" d="M96 87 L 104 87 L 100 92 Z" />
+  {
+    whiskers && (
+      <path class="cat__whiskers" d="M88 92 L 62 88 M88 96 L 63 99 M112 92 L 138 88 M112 96 L 137 99" />
+    )
+  }
+</g>

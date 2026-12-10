@@ -28,7 +28,6 @@ export function initHero(): void {
   const header = document.querySelector<HTMLElement>('[data-header]');
   const heroName = document.querySelector<HTMLElement>('[data-hero-name]');
   const headerName = document.querySelector<HTMLElement>('[data-header-name]');
-  const heroCat = document.querySelector<HTMLElement>('[data-hero-cat]');
   if (!hero || !header || !heroName || !headerName) return;
 
   const fades = hero.querySelectorAll<HTMLElement>('[data-hero-fade]');
@@ -68,7 +67,6 @@ export function initHero(): void {
 
     // 2) El resto del hero se va (con un poco de blur para suavizar el cruce).
     tl.to(fades, { y: -32, autoAlpha: 0, filter: 'blur(6px)', duration: 0.4, stagger: 0.04, ease: 'power1.in' }, 0);
-    if (heroCat) tl.to(heroCat, { y: 24, autoAlpha: 0, duration: 0.5, ease: 'power1.in' }, 0.05);
 
     // 3) Aparece el header y, al final, se intercambian los nombres.
     tl.fromTo(header, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.6);
@@ -83,7 +81,6 @@ export function initHero(): void {
 
     return () => {
       gsap.set([heroName, headerName, header, ...fades, ...headerItems], { clearProps: 'all' });
-      if (heroCat) gsap.set(heroCat, { clearProps: 'all' });
     };
   });
 

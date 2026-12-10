@@ -19,9 +19,55 @@
     "label": "Main",
     "home": "Back to top",
     "projects": "Projects",
+    "process": "How I work",
     "skills": "Skills",
     "about": "About",
     "contact": "Contact"
   },
-  "placeholder": "Section in progress."
+  "placeholder": "Section in progress.",
+  "fake": "Fictional filler",
+  "projects": {
+    "title": "Projects",
+    "intro": "Made-up filler content, only to test the layout and transitions. None of this data is real.",
+    "items": [
+      {
+        "title": "Example A: dashboard for an imaginary shop",
+        "body": "Filler text. A dashboard that doesn't exist, with metrics nobody measured."
+      },
+      {
+        "title": "Example B: cleaning a toy dataset",
+        "body": "Filler text to check how a medium card looks."
+      },
+      {
+        "title": "Example C: a pretend forecast",
+        "body": "Filler text. A real, anonymized case will go here."
+      },
+      {
+        "title": "Example D: a test automated report",
+        "body": "Filler text for the wide bento card."
+      }
+    ]
+  },
+  "process": {
+    "title": "How I work",
+    "intro": "Provisional steps, written only to gauge the section's rhythm.",
+    "steps": [
+      {
+        "title": "Example step 1",
+        "body": "Filler text about understanding the question."
+      },
+      {
+        "title": "Example step 2",
+        "body": "Filler text about sorting the data."
+      },
+      {
+        "title": "Example step 3",
+        "body": "Filler text about analysing."
+      },
+      {
+        "title": "Example step 4",
+        "body": "Filler text about telling the result."
+      }
+    ]
+  }
 }
