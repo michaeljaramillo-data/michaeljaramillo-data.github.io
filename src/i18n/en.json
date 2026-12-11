@@ -50,23 +50,39 @@
   },
   "process": {
     "title": "How I work",
-    "intro": "Provisional steps, written only to gauge the section's rhythm.",
-    "steps": [
+    "intro": "From the source system to the decision: a layered flow where every piece of data can be traced and is ready to analyse.",
+    "draft": "Draft · under review",
+    "hint": "Hover or focus a stage to see an example with fictional figures.",
+    "stages": [
       {
-        "title": "Example step 1",
-        "body": "Filler text about understanding the question."
+        "title": "Extraction",
+        "body": "I identify the tables needed in SAP and extract only what answers the question, with agreed periods and filters.",
+        "detail": "6 tables · 248,300 rows"
       },
       {
-        "title": "Example step 2",
-        "body": "Filler text about sorting the data."
+        "title": "Prep",
+        "body": "I design ETL flows in Tableau Prep: cleaning, data types, joins and business rules, step by step and documented.",
+        "detail": "14 steps · 3 validated joins"
       },
       {
-        "title": "Example step 3",
-        "body": "Filler text about analysing."
+        "title": "Bronze",
+        "body": "I load the data into BigQuery as it arrives, with a load date, so it can be audited and reprocessed.",
+        "detail": "248,300 rows · 0 dropped"
       },
       {
-        "title": "Example step 4",
-        "body": "Filler text about telling the result."
+        "title": "Silver",
+        "body": "I clean and standardise: remove duplicates, unify keys and reconcile totals against the source.",
+        "detail": "−7,180 duplicates · totals reconciled"
+      },
+      {
+        "title": "Gold",
+        "body": "I model business-ready tables and a semantic layer where each metric is defined only once.",
+        "detail": "4 tables · 12 defined metrics"
+      },
+      {
+        "title": "Dashboard",
+        "body": "I build clear Tableau dashboards on top of the gold layer, designed around the question that needs answering.",
+        "detail": "3 views · daily refresh"
       }
     ]
   },

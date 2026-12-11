@@ -736,8 +736,7 @@ main {
   list-style: none;
 }
 
-.card,
-.step {
+.card {
   padding: 1.4rem 1.5rem 1.5rem;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -758,14 +757,281 @@ main {
   grid-column: span 6;
 }
 
-/* Pasos (provisional). */
-.steps {
+/* ---------- Cómo trabajo: pipeline por capas ---------- */
+.flow-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin: calc(clamp(2rem, 5vh, 3rem) * -0.5) 0 clamp(2rem, 5vh, 2.75rem);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.tag--draft {
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.tag--sm {
+  min-height: 1.3rem;
+  padding: 0 0.45rem;
+  font-family: var(--font);
+  font-size: 0.68rem;
+}
+
+@media (hover: none) {
+  .flow-note__hint {
+    display: none;
+  }
+}
+
+.flow {
+  --node: 3.25rem;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.flow__stage {
+  --stage: #8b95a5; /* 5,9:1 sobre --ink-raised */
+  --hl: var(--stage);
+  position: relative;
+  border-radius: 12px;
+  outline: none;
+}
+.flow__stage--bronze {
+  --stage: #b08a6a; /* 5,7:1 */
+}
+.flow__stage--silver {
+  --stage: #a9b1bd; /* 8,3:1 */
+}
+.flow__stage--gold {
+  --stage: #c9ac6a; /* 8,2:1 */
+}
+
+/* Lima solo como acento de la etapa activa (cursor o foco). */
+.flow__stage:is(:hover, :focus-visible, :focus-within) {
+  --hl: var(--accent);
+}
+.flow__stage:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+
+.flow__node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--node);
+  height: var(--node);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--ink-raised);
+  color: var(--hl);
+  transition: color 0.25s var(--ease-out);
+}
+
+.flow__glow {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px var(--hl),
+    0 0 24px -6px var(--hl);
+  transition: box-shadow 0.25s var(--ease-out);
+  pointer-events: none;
+}
+
+.flow__icon {
+  width: 1.45rem;
+  height: 1.45rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.flow__icon path:not(.is-on) {
+  opacity: 0.9;
+}
+.flow__stage--bronze .flow__icon path:not(.is-on),
+.flow__stage--silver .flow__icon path:not(.is-on),
+.flow__stage--gold .flow__icon path:not(.is-on) {
+  opacity: 0.35;
+}
+.flow__icon .is-on {
+  stroke-width: 2.4;
+}
+
+/* Conexión hacia la etapa siguiente: línea base + relleno + datos que circulan. */
+.flow__link {
+  position: absolute;
+  overflow: hidden;
+  background: var(--line);
+  pointer-events: none;
+}
+
+.flow__fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--stage), rgb(207 224 92 / 0.7));
+  transform-origin: 0 50%;
+}
+
+.flow__track {
+  position: absolute;
+  inset: 0;
+  opacity: 0; /* solo visible cuando process.ts anima (nunca con movimiento reducido) */
+}
+
+.flow__pulse {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px 2px rgb(207 224 92 / 0.55);
+}
+.flow__pulse--late {
+  left: 50%;
+}
+
+.flow__body .flow__tool {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--stage) 45%, transparent);
+  border-radius: 6px;
+  color: var(--stage);
+  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.flow__body h3 {
+  margin-top: 0.55rem;
+}
+
+.flow__body h3 + p {
+  font-size: 0.93rem;
+}
+
+/* Detalle con cifras ficticias: visible siempre en táctil; con ratón, al pasar o enfocar. */
+.flow__more {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.flow__detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 0.75rem;
+  color: var(--text-muted);
+  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.25s var(--ease-out);
+}
+
+.flow__stage:is(:hover, :focus-within) .flow__detail {
+  color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .flow__more {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.35s var(--ease-out),
+      opacity 0.25s var(--ease-out);
+  }
+  .flow__stage:is(:hover, :focus-within) .flow__more {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow__node,
+  .flow__glow,
+  .flow__detail,
+  .flow__more {
+    transition: none;
+  }
+}
+
+/* Escritorio ancho: pipeline horizontal. */
+@media (min-width: 1101px) {
+  .flow {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .flow__stage {
+    padding-right: 1.25rem;
+  }
+  .flow__link {
+    top: calc(var(--node) / 2 - 1px);
+    left: calc(var(--node) + 0.5rem);
+    right: 0.5rem;
+    height: 2px;
+  }
+  .flow__body {
+    margin-top: 1.1rem;
+  }
+}
+
+/* Tableta y móvil: pipeline vertical, línea a la izquierda. */
+@media (max-width: 1100px) {
+  .flow {
+    max-width: 40rem;
+  }
+  .flow__stage {
+    display: grid;
+    grid-template-columns: var(--node) minmax(0, 1fr);
+    column-gap: 1.25rem;
+    padding-bottom: 2rem;
+  }
+  .flow__stage:last-child {
+    padding-bottom: 0;
+  }
+  .flow__link {
+    top: calc(var(--node) + 0.5rem);
+    bottom: 0.5rem;
+    left: calc(var(--node) / 2 - 1px);
+    width: 2px;
+  }
+  .flow__fill {
+    background: linear-gradient(180deg, var(--stage), rgb(207 224 92 / 0.7));
+    transform-origin: 50% 0;
+  }
+  .flow__pulse {
+    top: 0;
+    left: 50%;
+  }
+  .flow__pulse--late {
+    top: 50%;
+    left: 50%;
+  }
+  .flow__body {
+    padding-top: 0.35rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .flow {
+    --node: 2.75rem;
+  }
+  .flow__stage {
+    column-gap: 1rem;
+  }
 }
 
 @media (max-width: 900px) {
@@ -781,14 +1047,10 @@ main {
   .card--2 {
     grid-column: span 1;
   }
-  .steps {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 
 @media (max-width: 560px) {
-  .bento,
-  .steps {
+  .bento {
     grid-template-columns: 1fr;
   }
   .card--1,

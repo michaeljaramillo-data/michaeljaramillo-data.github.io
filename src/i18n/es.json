@@ -50,23 +50,39 @@
   },
   "process": {
     "title": "Cómo trabajo",
-    "intro": "Pasos provisionales, escritos solo para medir el ritmo de la sección.",
-    "steps": [
+    "intro": "Del sistema de origen a la decisión: un flujo por capas en el que cada dato se puede rastrear y está listo para analizar.",
+    "draft": "Borrador · por revisar",
+    "hint": "Pasa el cursor o enfoca una etapa para ver un ejemplo con cifras ficticias.",
+    "stages": [
       {
-        "title": "Paso de ejemplo 1",
-        "body": "Texto de relleno sobre entender la pregunta."
+        "title": "Extracción",
+        "body": "Identifico las tablas necesarias en SAP y extraigo solo lo que responde a la pregunta, con periodos y filtros acordados.",
+        "detail": "6 tablas · 248 300 filas"
       },
       {
-        "title": "Paso de ejemplo 2",
-        "body": "Texto de relleno sobre ordenar los datos."
+        "title": "Prep",
+        "body": "Diseño flujos ETL en Tableau Prep: limpieza, tipos de dato, uniones y reglas de negocio, paso a paso y documentadas.",
+        "detail": "14 pasos · 3 uniones validadas"
       },
       {
-        "title": "Paso de ejemplo 3",
-        "body": "Texto de relleno sobre analizar."
+        "title": "Bronce",
+        "body": "Cargo en BigQuery los datos tal como llegan, con fecha de carga, para poder auditar y reprocesar.",
+        "detail": "248 300 filas · 0 descartadas"
       },
       {
-        "title": "Paso de ejemplo 4",
-        "body": "Texto de relleno sobre contar el resultado."
+        "title": "Plata",
+        "body": "Depuro y normalizo: elimino duplicados, unifico claves y cuadro los totales contra el origen.",
+        "detail": "−7 180 duplicados · totales cuadrados"
+      },
+      {
+        "title": "Oro",
+        "body": "Modelo tablas listas para el negocio y una capa semántica donde cada métrica se define una sola vez.",
+        "detail": "4 tablas · 12 métricas definidas"
+      },
+      {
+        "title": "Dashboard",
+        "body": "Construyo en Tableau dashboards claros sobre la capa oro, pensados para la pregunta que hay que responder.",
+        "detail": "3 vistas · actualización diaria"
       }
     ]
   },

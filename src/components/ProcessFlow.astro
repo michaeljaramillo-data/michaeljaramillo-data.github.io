@@ -1,0 +1,95 @@
+---
+/**
+ * «Cómo trabajo»: pipeline Extracción → Prep → Bronce → Plata → Oro → Dashboard.
+ * El HTML trae el estado final (completo y legible sin JS y con movimiento reducido);
+ * src/scripts/process.ts lo anima con el scroll y hace circular datos por las conexiones.
+ * Las herramientas son reales; las cifras del detalle son FICTICIAS (marcadas como tal).
+ */
+import es from '../i18n/es.json';
+
+type Icon = 'source' | 'prep' | 'layers' | 'dashboard';
+interface Stage {
+  tone: 'neutral' | 'bronze' | 'silver' | 'gold';
+  tool: string;
+  icon: Icon;
+  /** Capa resaltada en el icono de capas: 0 abajo (bronce) · 1 medio (plata) · 2 arriba (oro). */
+  layer?: 0 | 1 | 2;
+}
+
+const stages: Stage[] = [
+  { tone: 'neutral', tool: 'SAP', icon: 'source' },
+  { tone: 'neutral', tool: 'Tableau Prep', icon: 'prep' },
+  { tone: 'bronze', tool: 'BigQuery', icon: 'layers', layer: 0 },
+  { tone: 'silver', tool: 'BigQuery', icon: 'layers', layer: 1 },
+  { tone: 'gold', tool: 'BigQuery', icon: 'layers', layer: 2 },
+  { tone: 'neutral', tool: 'Tableau', icon: 'dashboard' },
+];
+---
+
+<div class="flow-wrap">
+  <p class="flow-note" data-reveal>
+    <span class="tag tag--draft" data-i18n="process.draft">{es.process.draft}</span>
+    <span class="flow-note__hint" data-i18n="process.hint">{es.process.hint}</span>
+  </p>
+
+  <ol class="flow" data-flow>
+    {
+      stages.map((s, i) => (
+        <li class={`flow__stage flow__stage--${s.tone}`} tabindex="0" data-reveal data-flow-stage>
+          <div class="flow__node" data-flow-node aria-hidden="true">
+            <span class="flow__glow" data-flow-glow />
+            <svg class="flow__icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              {s.icon === 'source' && (
+                <g>
+                  <ellipse cx="12" cy="6" rx="7" ry="2.6" />
+                  <path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6" />
+                  <path d="M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6" />
+                </g>
+              )}
+              {s.icon === 'prep' && (
+                <g>
+                  <path d="M4 5h16l-6.2 7.2v5.6L10.2 20v-7.8z" />
+                </g>
+              )}
+              {s.icon === 'layers' && (
+                <g>
+                  <path class={s.layer === 2 ? 'is-on' : ''} d="M12 3.5 20.5 8 12 12.5 3.5 8z" />
+                  <path class={s.layer === 1 ? 'is-on' : ''} d="M3.5 12 12 16.5 20.5 12" />
+                  <path class={s.layer === 0 ? 'is-on' : ''} d="M3.5 16 12 20.5 20.5 16" />
+                </g>
+              )}
+              {s.icon === 'dashboard' && (
+                <g>
+                  <rect x="3.5" y="4" width="17" height="16" rx="2" />
+                  <path d="M7.5 16v-3M11 16V9.5M14.5 16v-5M18 16V7.5" />
+                </g>
+              )}
+            </svg>
+          </div>
+          {i < stages.length - 1 && (
+            <span class="flow__link" aria-hidden="true">
+              <span class="flow__fill" data-flow-fill />
+              <span class="flow__track" data-flow-track>
+                <span class="flow__pulse" />
+                <span class="flow__pulse flow__pulse--late" />
+              </span>
+            </span>
+          )}
+          <div class="flow__body" data-flow-body>
+            <span class="flow__tool">{s.tool}</span>
+            <h3 data-i18n={`process.stages.${i}.title`}>{es.process.stages[i]?.title}</h3>
+            <p data-i18n={`process.stages.${i}.body`}>{es.process.stages[i]?.body}</p>
+            <div class="flow__more">
+              <p class="flow__detail">
+                <span class="tag tag--sm" data-i18n="fakeShort">
+                  {es.fakeShort}
+                </span>
+                <span data-i18n={`process.stages.${i}.detail`}>{es.process.stages[i]?.detail}</span>
+              </p>
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</div>

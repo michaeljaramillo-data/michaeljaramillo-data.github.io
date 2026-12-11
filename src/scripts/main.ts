@@ -1,6 +1,7 @@
 import { initLangToggle } from './i18n';
 import { initBackground } from './background';
 import { initSections, backgroundState } from './sections';
+import { initProcess } from './process';
 import { initCats, checkSingleCat } from './cat';
 import { initHero, refreshHero } from './hero';
 import { initIntro, initMagnetic, initCardLight } from './intro';
@@ -16,6 +17,7 @@ initIntro(() => initMagnetic());
 initHeroCards();
 initHero();
 initSections();
+initProcess();
 initCats();
 initCursor();
 initCardLight();
