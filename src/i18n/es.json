@@ -50,41 +50,120 @@
   },
   "process": {
     "title": "Cómo trabajo",
-    "intro": "Del sistema de origen a la decisión: un flujo por capas en el que cada dato se puede rastrear y está listo para analizar.",
+    "intro": "Arquitectura medallón: del sistema de origen a la decisión, con cada dato trazable.",
     "draft": "Borrador · por revisar",
-    "hint": "Pasa el cursor o enfoca una etapa para ver un ejemplo con cifras ficticias.",
-    "stages": [
+    "applied": "Aplicado en trabajo",
+    "how": "Cómo lo apliqué",
+    "listLabel": "Patrones de trabajo",
+    "patterns": [
       {
-        "title": "Extracción",
-        "body": "Identifico las tablas necesarias en SAP y extraigo solo lo que responde a la pregunta, con periodos y filtros acordados.",
-        "detail": "6 tablas · 248 300 filas"
+        "name": "Arquitectura medallón",
+        "summary": "Organizo los datos en capas (bronce, plata y oro) para que cada paso se pueda rastrear y repetir.",
+        "how": "Un pipeline que lleva los datos de varias empresas desde su sistema de origen hasta un único dashboard.",
+        "stages": [
+          {
+            "title": "Origen",
+            "body": "Cada empresa registra sus datos en su sistema de origen.",
+            "detail": "12 tablas de origen"
+          },
+          {
+            "title": "Carga",
+            "body": "Subo las tablas de cada empresa al almacén en la nube tal como vienen.",
+            "detail": "12 tablas cargadas"
+          },
+          {
+            "title": "Preparación",
+            "body": "Uno las tablas de las empresas en una sola.",
+            "detail": "12 tablas → 1"
+          },
+          {
+            "title": "Bronce",
+            "body": "Guardo en el almacén el resultado unificado de la preparación.",
+            "detail": "184 500 filas"
+          },
+          {
+            "title": "Plata",
+            "body": "Limpio y estandarizo los datos cuando hace falta.",
+            "detail": "3 reglas de limpieza"
+          },
+          {
+            "title": "Oro",
+            "body": "Tablas finales listas para el dashboard.",
+            "detail": "4 tablas finales"
+          },
+          {
+            "title": "Visualización",
+            "body": "El equipo consulta los indicadores en un dashboard.",
+            "detail": "3 vistas"
+          }
+        ]
       },
       {
-        "title": "Prep",
-        "body": "Diseño flujos ETL en Tableau Prep: limpieza, tipos de dato, uniones y reglas de negocio, paso a paso y documentadas.",
-        "detail": "14 pasos · 3 uniones validadas"
+        "name": "ETL / ELT",
+        "summary": "Extraer, transformar y cargar datos en el orden que conviene a cada herramienta: transformar antes de cargar, o cargar primero y transformar en destino.",
+        "cases": [
+          {
+            "title": "Flujos de preparación",
+            "body": "Pasos visibles y documentados que dejan los datos listos para cargar.",
+            "steps": [
+              "Limpieza",
+              "Tipos de dato",
+              "Uniones",
+              "Reglas de negocio"
+            ],
+            "detail": "14 pasos por flujo"
+          },
+          {
+            "title": "Ingesta y armonización",
+            "body": "Del dato que entra al dato que se consume, en cinco pasos.",
+            "steps": [
+              {
+                "title": "Ingesta",
+                "body": "Flujo de entrada de los datos"
+              },
+              {
+                "title": "Aterrizaje",
+                "body": "Objeto donde defino los campos"
+              },
+              {
+                "title": "Modelo de datos",
+                "body": "Mapeo y armonización"
+              },
+              {
+                "title": "Relaciones",
+                "body": "Entre objetos del modelo"
+              },
+              {
+                "title": "Consumo",
+                "body": "Análisis y visualización"
+              }
+            ],
+            "detail": "5 flujos de ingesta"
+          }
+        ]
       },
       {
-        "title": "Bronce",
-        "body": "Cargo en BigQuery los datos tal como llegan, con fecha de carga, para poder auditar y reprocesar.",
-        "detail": "248 300 filas · 0 descartadas"
-      },
-      {
-        "title": "Plata",
-        "body": "Depuro y normalizo: elimino duplicados, unifico claves y cuadro los totales contra el origen.",
-        "detail": "−7 180 duplicados · totales cuadrados"
-      },
-      {
-        "title": "Oro",
-        "body": "Modelo tablas listas para el negocio y una capa semántica donde cada métrica se define una sola vez.",
-        "detail": "4 tablas · 12 métricas definidas"
-      },
-      {
-        "title": "Dashboard",
-        "body": "Construyo en Tableau dashboards claros sobre la capa oro, pensados para la pregunta que hay que responder.",
-        "detail": "3 vistas · actualización diaria"
+        "name": "Modelado semántico",
+        "summary": "Defino cómo se relacionan los objetos de datos para que el análisis los consuma de forma consistente.",
+        "how": "Relaciono los objetos del modelo de datos y los consumo desde la capa de análisis.",
+        "steps": [
+          {
+            "title": "Objetos del modelo",
+            "body": "Entidades armonizadas en el modelo de datos"
+          },
+          {
+            "title": "Relaciones",
+            "body": "Claves que conectan los objetos"
+          },
+          {
+            "title": "Consumo",
+            "body": "Análisis sobre el modelo relacionado"
+          }
+        ],
+        "detail": "6 objetos · 5 relaciones"
       }
-    ]
+    ],
+    "sourceSystem": "ERP / sistema interno"
   },
   "cat": {
     "meow": "¡Miau!"

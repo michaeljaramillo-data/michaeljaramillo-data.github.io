@@ -103,10 +103,13 @@ const empty = nav.slice(2);
     </section>
 
     <section class="section" id="como-trabajo" aria-labelledby="h-como-trabajo" data-section data-bg-state="2">
-      <div class="section__inner" data-section-inner>
+      <div class="section__inner section__inner--wide" data-section-inner>
         <header class="section__head">
           <h2 id="h-como-trabajo" data-reveal data-i18n="process.title">{es.process.title}</h2>
           <p data-reveal data-i18n="process.intro">{es.process.intro}</p>
+          <p class="section__note" data-reveal>
+            <span class="tag tag--draft" data-i18n="process.draft">{es.process.draft}</span>
+          </p>
         </header>
         <ProcessFlow />
       </div>

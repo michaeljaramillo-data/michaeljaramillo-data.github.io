@@ -757,15 +757,19 @@ main {
   grid-column: span 6;
 }
 
-/* ---------- Cómo trabajo: pipeline por capas ---------- */
-.flow-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.9rem;
-  margin: calc(clamp(2rem, 5vh, 3rem) * -0.5) 0 clamp(2rem, 5vh, 2.75rem);
-  color: var(--text-muted);
-  font-size: 0.9rem;
+/* ---------- Cómo trabajo: maestro-detalle de patrones ---------- */
+/* Esta sección ocupa todo el ancho del contenedor y lleva un velo más opaco:
+   los puntos del fondo no cruzan el texto. */
+.section__inner--wide {
+  max-width: none;
+}
+#como-trabajo .section__inner::before {
+  background: rgb(11 14 19 / 0.95);
+  box-shadow: 0 0 80px 56px rgb(11 14 19 / 0.95);
+}
+
+.section__note {
+  margin-top: 1rem;
 }
 
 .tag--draft {
@@ -776,48 +780,319 @@ main {
 .tag--sm {
   min-height: 1.3rem;
   padding: 0 0.45rem;
-  font-family: var(--font);
   font-size: 0.68rem;
 }
 
-@media (hover: none) {
-  .flow-note__hint {
-    display: none;
+.tag--status {
+  gap: 0.4rem;
+  min-height: 1.4rem;
+  font-size: 0.7rem;
+}
+.tag--status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.patterns {
+  display: grid;
+  grid-template-columns: minmax(15rem, 22rem) minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: clamp(1.5rem, 3vw, 3rem);
+  row-gap: 0.75rem;
+  align-items: start;
+}
+
+.pattern__head {
+  grid-column: 1;
+  margin: 0;
+  font: inherit;
+}
+
+.pattern__btn {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgb(18 23 33 / 0.9);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out);
+}
+.pattern__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pattern__btn:hover {
+    border-color: #3a4352;
+  }
+}
+.pattern__btn[aria-expanded='true'] {
+  border-color: #4a5235;
+  background: rgb(22 28 39 / 0.95);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.pattern__index {
+  color: var(--text-muted);
+  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
+  font-size: 0.8rem;
+}
+.pattern__btn[aria-expanded='true'] .pattern__index {
+  color: var(--accent);
+}
+
+.pattern__label {
+  display: grid;
+  justify-items: start;
+  gap: 0.45rem;
+}
+
+.pattern__name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.pattern__chev {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(-90deg);
+  transition: transform 0.25s var(--ease-out);
+}
+.pattern__btn[aria-expanded='true'] .pattern__chev {
+  stroke: var(--accent);
+}
+
+/* Solo el panel activo se muestra y su altura es la de su contenido;
+   en escritorio, process.ts anima el cambio de altura al cambiar de patrón. */
+.pattern__panel {
+  grid-column: 2;
+  grid-row: 1 / 5;
+  container: pattern / inline-size;
+  min-width: 0;
+  padding: clamp(1.25rem, 2.4vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgb(18 23 33 / 0.9);
+}
+.pattern__panel:not(.is-active) {
+  display: none;
+}
+
+/* Escritorio: la lista queda fija bajo el header mientras el panel está en pantalla.
+   Filas de altura fija + margen inferior decreciente: al final de la sección los botones
+   se recogen apilados (sticky usa la caja de margen) sin solaparse. */
+@media (min-width: 961px) {
+  .patterns {
+    --pbtn: 5.5rem;
+    --pgap: 0.75rem;
+    --ptop: calc(var(--header-h) + 1.25rem);
+    grid-template-rows: repeat(3, var(--pbtn)) 1fr;
+    row-gap: var(--pgap);
+  }
+  /* Especificidad por encima de `.section h3`, que pone margen superior a los h3. */
+  .patterns .pattern__head {
+    position: sticky;
+    z-index: 2;
+    top: var(--ptop);
+    margin: 0 0 calc(2 * (var(--pbtn) + var(--pgap)));
+  }
+  .patterns .pattern__head:nth-of-type(2) {
+    top: calc(var(--ptop) + var(--pbtn) + var(--pgap));
+    margin-bottom: calc(var(--pbtn) + var(--pgap));
+  }
+  .patterns .pattern__head:nth-of-type(3) {
+    top: calc(var(--ptop) + 2 * (var(--pbtn) + var(--pgap)));
+    margin-bottom: 0;
+  }
+  .pattern__btn {
+    height: var(--pbtn);
   }
 }
 
-.flow {
-  --node: 3.25rem;
-  display: grid;
+.pattern__summary {
+  max-width: 62ch;
+  color: var(--text);
+  font-size: clamp(1rem, 1.2vw, 1.1rem);
+  line-height: 1.5;
+}
+
+.how {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.how--case + .how--case {
+  margin-top: 1.75rem;
+}
+
+.how__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+
+.how__head h4 {
   margin: 0;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.how__text {
+  margin-top: 0.6rem;
+  max-width: 62ch;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.tools,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool,
+.chip {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid #3a4352;
+  border-radius: 6px;
+  color: var(--text);
+  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.chips {
+  margin-top: 0.9rem;
+}
+.chip {
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-family: var(--font);
+  font-size: 0.85rem;
+}
+
+/* Cifra de ejemplo: siempre con la etiqueta «Ficticio». */
+.fig {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin-top: 0.75rem;
+  color: var(--text-muted);
+  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cadena de pasos (Data Cloud, modelado semántico). */
+.chain {
+  --gap: 0.75rem;
+  display: grid;
+  gap: var(--gap);
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chain__step {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgb(11 14 19 / 0.6);
+}
+.chain__step strong {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.chain__step span {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.chain__step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 1.25rem;
+  width: 2px;
+  height: var(--gap);
+  background: #3a4352;
+}
+
+@container pattern (min-width: 40rem) {
+  .chain--5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .chain--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .chain__step:not(:last-child)::after {
+    top: 50%;
+    left: 100%;
+    width: var(--gap);
+    height: 2px;
+  }
+}
+
+/* ---------- Pipeline medallón (vertical, se enciende con el scroll) ---------- */
+.flow {
+  --node: 3rem;
+  margin: 1.25rem 0 0;
   padding: 0;
   list-style: none;
 }
 
 .flow__stage {
   --stage: #8b95a5; /* 5,9:1 sobre --ink-raised */
-  --hl: var(--stage);
   position: relative;
-  border-radius: 12px;
-  outline: none;
+  display: grid;
+  grid-template-columns: var(--node) minmax(0, 1fr);
+  column-gap: 1.1rem;
+  padding-bottom: 1.4rem;
 }
+.flow__stage:last-child {
+  padding-bottom: 0;
+}
+/* Bronce, plata y oro: icono y color propios (texto ≥6:1). */
 .flow__stage--bronze {
-  --stage: #b08a6a; /* 5,7:1 */
+  --stage: #c48d5f;
 }
 .flow__stage--silver {
-  --stage: #a9b1bd; /* 8,3:1 */
+  --stage: #bcc4cf;
 }
 .flow__stage--gold {
-  --stage: #c9ac6a; /* 8,2:1 */
-}
-
-/* Lima solo como acento de la etapa activa (cursor o foco). */
-.flow__stage:is(:hover, :focus-visible, :focus-within) {
-  --hl: var(--accent);
-}
-.flow__stage:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 6px;
+  --stage: #dcb85a;
 }
 
 .flow__node {
@@ -829,9 +1104,8 @@ main {
   height: var(--node);
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: var(--ink-raised);
-  color: var(--hl);
-  transition: color 0.25s var(--ease-out);
+  background: color-mix(in srgb, var(--stage) 12%, var(--ink-raised));
+  color: var(--stage);
 }
 
 .flow__glow {
@@ -839,36 +1113,27 @@ main {
   inset: -1px;
   border-radius: 50%;
   box-shadow:
-    inset 0 0 0 1px var(--hl),
-    0 0 24px -6px var(--hl);
-  transition: box-shadow 0.25s var(--ease-out);
+    inset 0 0 0 1px var(--stage),
+    0 0 22px -6px var(--stage);
   pointer-events: none;
 }
 
 .flow__icon {
-  width: 1.45rem;
-  height: 1.45rem;
+  width: 1.35rem;
+  height: 1.35rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.flow__icon path:not(.is-on) {
-  opacity: 0.9;
-}
-.flow__stage--bronze .flow__icon path:not(.is-on),
-.flow__stage--silver .flow__icon path:not(.is-on),
-.flow__stage--gold .flow__icon path:not(.is-on) {
-  opacity: 0.35;
-}
-.flow__icon .is-on {
-  stroke-width: 2.4;
-}
 
-/* Conexión hacia la etapa siguiente: línea base + relleno + datos que circulan. */
 .flow__link {
   position: absolute;
+  top: calc(var(--node) + 0.35rem);
+  bottom: 0.35rem;
+  left: calc(var(--node) / 2 - 1px);
+  width: 2px;
   overflow: hidden;
   background: var(--line);
   pointer-events: none;
@@ -877,8 +1142,8 @@ main {
 .flow__fill {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, var(--stage), rgb(207 224 92 / 0.7));
-  transform-origin: 0 50%;
+  background: linear-gradient(180deg, var(--stage), rgb(207 224 92 / 0.7));
+  transform-origin: 50% 0;
 }
 
 .flow__track {
@@ -889,8 +1154,8 @@ main {
 
 .flow__pulse {
   position: absolute;
-  top: 50%;
-  left: 0;
+  top: 0;
+  left: 50%;
   width: 6px;
   height: 6px;
   margin: -3px 0 0 -3px;
@@ -899,138 +1164,82 @@ main {
   box-shadow: 0 0 10px 2px rgb(207 224 92 / 0.55);
 }
 .flow__pulse--late {
-  left: 50%;
+  top: 50%;
 }
 
-.flow__body .flow__tool {
-  display: inline-block;
-  padding: 0.1rem 0.45rem;
-  border: 1px solid color-mix(in srgb, var(--stage) 45%, transparent);
-  border-radius: 6px;
-  color: var(--stage);
-  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
-  font-size: 0.72rem;
-  white-space: nowrap;
-}
-
-.flow__body h3 {
-  margin-top: 0.55rem;
-}
-
-.flow__body h3 + p {
-  font-size: 0.93rem;
-}
-
-/* Detalle con cifras ficticias: visible siempre en táctil; con ratón, al pasar o enfocar. */
-.flow__more {
+.flow__text {
   display: grid;
-  grid-template-rows: 1fr;
+  gap: 0.25rem;
+  padding-top: 0.3rem;
 }
 
-.flow__detail {
+.flow__name {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem 0.5rem;
-  min-height: 0;
-  overflow: hidden;
-  padding-top: 0.75rem;
+  gap: 0.35rem 0.6rem;
+}
+.flow__name strong {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.flow__body {
   color: var(--text-muted);
-  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
-  font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
-  transition: color 0.25s var(--ease-out);
+  font-size: 0.93rem;
 }
 
-.flow__stage:is(:hover, :focus-within) .flow__detail {
-  color: var(--accent);
+.flow__text .fig {
+  margin-top: 0.2rem;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .flow__more {
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition:
-      grid-template-rows 0.35s var(--ease-out),
-      opacity 0.25s var(--ease-out);
+/* Panel ancho: cada etapa en una fila (nombre · descripción · cifra). */
+@container pattern (min-width: 44rem) {
+  .flow__text {
+    grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1.5rem;
+    min-height: var(--node);
+    padding-top: 0;
   }
-  .flow__stage:is(:hover, :focus-within) .flow__more {
-    grid-template-rows: 1fr;
-    opacity: 1;
+  .flow__text .fig {
+    justify-content: flex-end;
+    margin-top: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flow__node,
-  .flow__glow,
-  .flow__detail,
-  .flow__more {
+  .pattern__btn,
+  .pattern__chev {
     transition: none;
   }
 }
 
-/* Escritorio ancho: pipeline horizontal. */
-@media (min-width: 1101px) {
-  .flow {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+/* Móvil y tableta: acordeón, el detalle se despliega debajo de su patrón. */
+@media (max-width: 960px) {
+  .patterns {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
   }
-  .flow__stage {
-    padding-right: 1.25rem;
+  .pattern__panel {
+    grid-column: 1;
+    grid-row: auto;
+    margin-bottom: 0.75rem;
   }
-  .flow__link {
-    top: calc(var(--node) / 2 - 1px);
-    left: calc(var(--node) + 0.5rem);
-    right: 0.5rem;
-    height: 2px;
+  .pattern__chev {
+    transform: none;
   }
-  .flow__body {
-    margin-top: 1.1rem;
-  }
-}
-
-/* Tableta y móvil: pipeline vertical, línea a la izquierda. */
-@media (max-width: 1100px) {
-  .flow {
-    max-width: 40rem;
-  }
-  .flow__stage {
-    display: grid;
-    grid-template-columns: var(--node) minmax(0, 1fr);
-    column-gap: 1.25rem;
-    padding-bottom: 2rem;
-  }
-  .flow__stage:last-child {
-    padding-bottom: 0;
-  }
-  .flow__link {
-    top: calc(var(--node) + 0.5rem);
-    bottom: 0.5rem;
-    left: calc(var(--node) / 2 - 1px);
-    width: 2px;
-  }
-  .flow__fill {
-    background: linear-gradient(180deg, var(--stage), rgb(207 224 92 / 0.7));
-    transform-origin: 50% 0;
-  }
-  .flow__pulse {
-    top: 0;
-    left: 50%;
-  }
-  .flow__pulse--late {
-    top: 50%;
-    left: 50%;
-  }
-  .flow__body {
-    padding-top: 0.35rem;
+  .pattern__btn[aria-expanded='true'] .pattern__chev {
+    transform: rotate(180deg);
   }
 }
 
 @media (max-width: 560px) {
   .flow {
-    --node: 2.75rem;
+    --node: 2.6rem;
   }
   .flow__stage {
-    column-gap: 1rem;
+    column-gap: 0.9rem;
   }
 }
 
