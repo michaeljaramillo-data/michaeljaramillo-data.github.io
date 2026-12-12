@@ -15,6 +15,9 @@ dist/
 
 # CV / documentos personales por si acaso
 *.pdf
+# Excepción aprobada por Michael: solo los dos CV públicos del botón «Descargar CV»
+!public/cv/CV Michael Jaramillo ES.pdf
+!public/cv/CV Michael Jaramillo EN.pdf
 
 # Sistema / editor
 .DS_Store

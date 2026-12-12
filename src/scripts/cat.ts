@@ -14,7 +14,9 @@ gsap.registerPlugin(ScrollTrigger);
  * - Clic/tap encima → salta y dice "miau" (idioma actual).
  * - Deja huellas que se desvanecen; de vez en cuando cae un nodo de datos y juega con él.
  * - Los gatos de las tarjetas se asoman por el borde al pasar el cursor (o al entrar en pantalla en táctil).
- * - prefers-reduced-motion: sentado y estático; el clic solo muestra la burbuja.
+ * - Habilidades: catVisit() lo lleva hasta la tarjeta del grupo; al llegar se pone su disfraz
+ *   (data-costume en el caminante; capas SVG dentro de su propia cabeza). Al salir se lo quita.
+ * - prefers-reduced-motion: sentado y estático; el clic solo muestra la burbuja; el disfraz aparece fijo, sin caminar.
  */
 
 type CatState = 'sit' | 'walk' | 'look' | 'alert' | 'jump' | 'sleep';
@@ -160,6 +162,16 @@ export function checkSingleCat(): { walkers: number; visiblePoses: number; ok: b
 
 let catsStarted = false;
 
+/** Visita a una tarjeta de Habilidades: x (centro, px de viewport) y disfraz. null = sin visita. */
+export type CatVisit = { x: number; costume: string } | null;
+let visit: CatVisit = null;
+let onVisitChange: (() => void) | null = null;
+export function catVisit(next: CatVisit): void {
+  if (next?.costume === visit?.costume && next?.x === visit?.x) return;
+  visit = next;
+  onVisitChange?.();
+}
+
 export function initCats(): void {
   // Guard: initCats solo corre una vez por página.
   if (catsStarted) return;
@@ -196,7 +208,16 @@ export function initCats(): void {
         if (walker) {
           gsap.set(walker, { x: Math.max(0, window.innerWidth - walker.offsetWidth - 32) });
           walker.addEventListener('pointerdown', say);
-          cleanups.push(() => walker.removeEventListener('pointerdown', say));
+          // Sin caminata: el disfraz aparece y desaparece al instante en su sitio.
+          onVisitChange = () => {
+            if (visit) walker.dataset.costume = visit.costume;
+            else delete walker.dataset.costume;
+          };
+          onVisitChange();
+          cleanups.push(() => {
+            walker.removeEventListener('pointerdown', say);
+            onVisitChange = null;
+          });
         }
         return () => cleanups.forEach((fn) => fn());
       }
@@ -384,6 +405,14 @@ export function initCats(): void {
         if (state === 'sleep') setState('alert');
       };
 
+      // Visita a una tarjeta: se quita el disfraz anterior y camina; se lo pone al llegar (tick).
+      onVisitChange = () => {
+        activity();
+        if (walker.dataset.costume && walker.dataset.costume !== visit?.costume) delete walker.dataset.costume;
+        if (!visit) targetX = x; // se queda donde está
+      };
+      onVisitChange();
+
       // Scroll: empuja el objetivo en la dirección del scroll.
       let lastScroll = window.scrollY;
       const onScroll = (): void => {
@@ -509,9 +538,13 @@ export function initCats(): void {
         if (state === 'jump' || state === 'alert') return;
 
         const w = width();
-        const goal = node?.landed ? gsap.utils.clamp(0, maxX(), node.x - w / 2) : targetX;
+        const goal = node?.landed
+          ? gsap.utils.clamp(0, maxX(), node.x - w / 2)
+          : visit
+            ? gsap.utils.clamp(0, maxX(), visit.x - w / 2)
+            : targetX;
         const dx = goal - x;
-        const threshold = node?.landed ? w * 0.18 : w * 0.3;
+        const threshold = node?.landed || visit ? w * 0.12 : w * 0.3;
 
         if (Math.abs(dx) > threshold || (state === 'walk' && Math.abs(dx) > 4)) {
           if (state === 'sleep') return;
@@ -543,6 +576,12 @@ export function initCats(): void {
 
         if (state === 'walk' && now - lastMove > 120) setState('sit');
 
+        // Llegó a la tarjeta: se pone el disfraz.
+        if (visit && !node && walker.dataset.costume !== visit.costume && state !== 'walk') {
+          walker.dataset.costume = visit.costume;
+          twitchEars();
+        }
+
         // Mirar al cursor cuando está cerca.
         if ((state === 'sit' || state === 'look') && fine && pointer.active) {
           const r = walker.getBoundingClientRect();
@@ -557,7 +596,8 @@ export function initCats(): void {
           }
         }
 
-        if (state !== 'sleep' && now - lastActivity > SLEEP_MS) setState('sleep');
+        // Mientras visita una tarjeta no se duerme (el disfraz va en las poses sentado y caminando).
+        if (state !== 'sleep' && !visit && now - lastActivity > SLEEP_MS) setState('sleep');
       };
       gsap.ticker.add(tick);
       gsap.set(walker, { x });
@@ -575,6 +615,7 @@ export function initCats(): void {
         window.removeEventListener('pointermove', onPointer);
         window.removeEventListener('resize', onResize);
         walker.removeEventListener('pointerdown', jump);
+        onVisitChange = null;
         window.clearTimeout(stopTimer);
         nodeCall?.kill();
         node?.el.remove();

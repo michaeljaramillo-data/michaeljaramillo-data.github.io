@@ -1,0 +1,106 @@
+---
+/**
+ * Habilidades en tarjetas bento por grupo.
+ * - Habilidades con dato del CV: botón que despliega «Dónde lo usé» (una línea) dentro de su tarjeta.
+ *   Sin dato, la habilidad es solo una etiqueta (no se despliega nada).
+ * - Nivel: 3 puntos (1 básico, 2 intermedio) solo donde el CV lo indica; el texto accesible da el nivel en palabras.
+ *   Sin porcentajes ni barras. «En aprendizaje» se muestra como texto.
+ * - data-costume: disfraz que se pone el gato caminante al visitar la tarjeta (src/scripts/skills.ts).
+ */
+import es from '../i18n/es.json';
+
+type Item = { name: string; level?: string; dots?: number; where?: string };
+const icons = ['chart', 'db', 'code', 'spark'] as const;
+const costumes = ['bi', 'db', 'code', 'ai'] as const;
+---
+
+<ul class="skills" role="list" data-skills>
+  {
+    es.skills.groups.map((group, i) => (
+      <li class={`card skill-card skill-card--${i}`} data-reveal data-card data-skill-card data-costume={costumes[i]}>
+        <header class="skill-card__head">
+          <svg class="skill-card__icon" viewBox="0 0 24 24" aria-hidden="true">
+            {icons[i] === 'chart' && <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />}
+            {icons[i] === 'db' && (
+              <g>
+                <ellipse cx="12" cy="6" rx="7" ry="2.6" />
+                <path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6" />
+              </g>
+            )}
+            {icons[i] === 'code' && <path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16" />}
+            {icons[i] === 'spark' && (
+              <g>
+                <path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7-5.6-1.9L10.1 9z" />
+                <path d="M18.5 3.5v3M17 5h3" />
+              </g>
+            )}
+          </svg>
+          <h3 data-i18n={`skills.groups.${i}.title`}>{group.title}</h3>
+        </header>
+
+        <ul class="skill-list" role="list">
+          {(group.items as Item[]).map((item, j) => {
+            const key = `skills.groups.${i}.items.${j}`;
+            const inner = (
+              <>
+                <span data-i18n={`${key}.name`}>{item.name}</span>
+                {item.dots ? (
+                  <>
+                    <span class="dots" aria-hidden="true">
+                      {[1, 2, 3].map((n) => (
+                        <i class:list={['dot', { 'is-on': n <= (item.dots ?? 0) }]} />
+                      ))}
+                    </span>
+                    <span class="sr-only">
+                      <span data-i18n="skills.levelLabel">{es.skills.levelLabel}</span>:{' '}
+                      <span data-i18n={`${key}.level`}>{item.level}</span>
+                    </span>
+                  </>
+                ) : (
+                  item.level && (
+                    <span class="skill__level" data-i18n={`${key}.level`}>
+                      {item.level}
+                    </span>
+                  )
+                )}
+              </>
+            );
+            return (
+              <li>
+                {item.where ? (
+                  <button
+                    type="button"
+                    class="skill skill--btn"
+                    aria-expanded="false"
+                    aria-controls={`where-${i}-${j}`}
+                    data-skill-btn
+                  >
+                    {inner}
+                    <svg class="skill__chev" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                ) : (
+                  <span class="skill">{inner}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+
+        <div class="where-area" data-where-area>
+          <p class="where-hint" data-where-hint data-i18n="skills.hint">{es.skills.hint}</p>
+          {(group.items as Item[]).map(
+            (item, j) =>
+              item.where && (
+                <p class="where" id={`where-${i}-${j}`} data-where>
+                  <span class="where__label" data-i18n="skills.where">{es.skills.where}</span>{' '}
+                  <span data-i18n={`skills.groups.${i}.items.${j}.where`}>{item.where}</span>
+                </p>
+              ),
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ul>

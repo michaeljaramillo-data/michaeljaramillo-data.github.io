@@ -1,0 +1,70 @@
+---
+/**
+ * Contacto: enlaces directos, sin formularios ni servicios externos.
+ * - El correo NO aparece en texto plano en el HTML: va invertido y en base64 en data-mail
+ *   y src/scripts/contact.ts arma el enlace mailto: al cargar.
+ * - «Descargar CV» cambia de PDF con el idioma (data-i18n-attr sobre href).
+ */
+import es from '../i18n/es.json';
+
+const MAIL = 'bW9jLmxpYW1nQHNhdmlyb2xsaW1hcmFqcmVnb3I=';
+const links = [
+  { key: 'linkedin', href: 'https://www.linkedin.com/in/rogermichaeljaramillo', icon: 'in' },
+  { key: 'github', href: 'https://github.com/michaeljaramillo-data', icon: 'gh' },
+] as const;
+---
+
+<div class="contact">
+  <ul class="contact__links" role="list" data-reveal>
+    {
+      links.map((l) => (
+        <li>
+          <a class="btn btn--ghost contact__btn" href={l.href} target="_blank" rel="noopener noreferrer">
+            <svg class="contact__icon" viewBox="0 0 24 24" aria-hidden="true">
+              {l.icon === 'in' ? (
+                <g>
+                  <rect x="3.5" y="3.5" width="17" height="17" rx="3" />
+                  <path d="M8 10.5V16M8 7.8v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.3-2.6s2.2.9 2.2 2.6V16" />
+                </g>
+              ) : (
+                <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+              )}
+            </svg>
+            <span data-i18n={`contact.${l.key}`}>{es.contact[l.key]}</span>
+            <span class="sr-only" data-i18n="contact.external">
+              {es.contact.external}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+    <li>
+      <a class="btn btn--ghost contact__btn" href="#contacto" data-mail={MAIL} aria-disabled="true">
+        <svg class="contact__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m4 7 8 6 8-6" />
+        </svg>
+        <span data-i18n="contact.email">{es.contact.email}</span>
+        <span class="contact__addr" data-mail-text></span>
+      </a>
+    </li>
+  </ul>
+  <noscript>
+    <p class="contact__note" data-i18n="contact.emailFallback">{es.contact.emailFallback}</p>
+  </noscript>
+
+  <p class="contact__cv" data-reveal>
+    <a
+      class="btn btn--primary contact__btn"
+      href={es.contact.cvHref}
+      download
+      data-i18n-attr="href:contact.cvHref"
+    >
+      <svg class="contact__icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />
+      </svg>
+      <span data-i18n="contact.cv">{es.contact.cv}</span>
+    </a>
+    <span class="contact__cv-note" data-i18n="contact.cvNote">{es.contact.cvNote}</span>
+  </p>
+</div>

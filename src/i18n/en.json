@@ -176,5 +176,129 @@
     "sqlTitle": "demo_query.sql",
     "sqlComment": "-- fictional data"
   },
-  "fakeShort": "Fictional"
+  "fakeShort": "Fictional",
+  "draft": "Draft · under review",
+  "skills": {
+    "title": "Skills",
+    "intro": "Tools and practices I work with. I only state a level when it isn't part of my day-to-day.",
+    "hint": "Press a skill with an arrow to see where I used it.",
+    "where": "Where I used it",
+    "levelLabel": "Level",
+    "groups": [
+      {
+        "title": "Data and BI",
+        "items": [
+          {
+            "name": "Tableau: Cloud, Desktop, Prep, Next",
+            "where": "More than 10 dashboards and KPIs for different clients."
+          },
+          {
+            "name": "ETL",
+            "where": "Tableau Prep flows from several sources, loaded into BigQuery by layers."
+          },
+          {
+            "name": "Semantic layer"
+          },
+          {
+            "name": "Bronze / silver / gold architecture"
+          },
+          {
+            "name": "Power BI",
+            "level": "learning"
+          }
+        ]
+      },
+      {
+        "title": "Databases and cloud",
+        "items": [
+          {
+            "name": "SQL",
+            "level": "basic-intermediate",
+            "dots": 2,
+            "where": "Extraction, adaptation and validation, including servers connected to SAP."
+          },
+          {
+            "name": "BigQuery",
+            "where": "Loading by bronze, silver and gold layers."
+          },
+          {
+            "name": "Google Cloud",
+            "level": "basic",
+            "dots": 1
+          },
+          {
+            "name": "SAP",
+            "where": "Data queries."
+          },
+          {
+            "name": "Salesforce and Data Cloud",
+            "level": "basic",
+            "dots": 1
+          }
+        ]
+      },
+      {
+        "title": "Languages and tools",
+        "items": [
+          {
+            "name": "Python",
+            "level": "basic",
+            "dots": 1,
+            "where": "Script that converts files to CSV and prepares their load into BigQuery."
+          },
+          {
+            "name": "Excel",
+            "level": "intermediate",
+            "dots": 2,
+            "where": "Automated reports exportable to Excel."
+          },
+          {
+            "name": "Slack",
+            "where": "Coordination with clients and teams, remotely."
+          },
+          {
+            "name": "Process documentation"
+          }
+        ]
+      },
+      {
+        "title": "AI applied to BI",
+        "items": [
+          {
+            "name": "Tableau Knowledge",
+            "where": "Semantic graph with custom business rules."
+          },
+          {
+            "name": "MCP",
+            "where": "Claude connected to Tableau Cloud to query governed data in natural language."
+          },
+          {
+            "name": "Claude / Claude Code",
+            "where": "Claude connected to Tableau Cloud to query governed data in natural language."
+          }
+        ]
+      }
+    ]
+  },
+  "about": {
+    "title": "About me",
+    "body": "I'm a data analyst with a degree in Computer Systems Engineering. For over a year I've worked on end-to-end data processes: I extract, prepare and load data in layers in the cloud, and turn it into KPI dashboards for business teams. I'm interested in applying AI to analytics so that querying data gets simpler while staying governed.",
+    "facts": [
+      "Available immediately",
+      "Remote (LatAm) or Lima"
+    ],
+    "photoSlot": "Space reserved for a photo"
+  },
+  "contact": {
+    "title": "Contact",
+    "intro": "Got a data project or an opening? Reach me on whichever channel you prefer.",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "email": "Email",
+    "emailFallback": "Turn on JavaScript to see the email, or message me on LinkedIn.",
+    "cv": "Download CV",
+    "cvHref": "/cv/CV%20Michael%20Jaramillo%20EN.pdf",
+    "cvNote": "PDF · English",
+    "external": "(opens in a new tab)"
+  }
 }

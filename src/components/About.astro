@@ -1,0 +1,26 @@
+---
+/**
+ * Sobre mí: texto breve en primera persona + datos clave.
+ * Sin foto por ahora: el hueco lo ocupa el gato (cabeza que sigue el cursor).
+ */
+import Cat from './Cat.astro';
+import es from '../i18n/es.json';
+---
+
+<div class="about">
+  <div class="about__text">
+    <p class="about__body" data-reveal data-i18n="about.body">{es.about.body}</p>
+    <ul class="about__facts" role="list" data-reveal>
+      {
+        es.about.facts.map((fact, i) => (
+          <li class="about__fact" data-i18n={`about.facts.${i}`}>
+            {fact}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <figure class="about__photo" data-reveal role="img" aria-label={es.about.photoSlot} data-i18n-attr="aria-label:about.photoSlot">
+    <Cat variant="head" class="about__cat" />
+  </figure>
+</div>

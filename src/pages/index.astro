@@ -5,6 +5,9 @@ import LangToggle from '../components/LangToggle.astro';
 import CatDefs from '../components/CatDefs.astro';
 import HeroCards from '../components/HeroCards.astro';
 import ProcessFlow from '../components/ProcessFlow.astro';
+import Skills from '../components/Skills.astro';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
 import es from '../i18n/es.json';
 
 const nav = [
@@ -14,9 +17,6 @@ const nav = [
   { id: 'sobre-mi', key: 'about' },
   { id: 'contacto', key: 'contact' },
 ] as const;
-
-// Secciones aún sin contenido (solo título + aviso).
-const empty = nav.slice(2);
 ---
 
 <Base>
@@ -115,20 +115,43 @@ const empty = nav.slice(2);
       </div>
     </section>
 
-    {
-      empty.map((s) => (
-        <section class="section section--empty" id={s.id} aria-labelledby={`h-${s.id}`} data-section>
-          <div class="section__inner" data-section-inner>
-            <h2 id={`h-${s.id}`} data-reveal data-i18n={`nav.${s.key}`}>
-              {es.nav[s.key]}
-            </h2>
-            <p data-reveal data-i18n="placeholder">
-              {es.placeholder}
-            </p>
-          </div>
-        </section>
-      ))
-    }
+    <section class="section" id="habilidades" aria-labelledby="h-habilidades" data-section>
+      <div class="section__inner" data-section-inner>
+        <header class="section__head">
+          <h2 id="h-habilidades" data-reveal data-i18n="skills.title">{es.skills.title}</h2>
+          <p data-reveal data-i18n="skills.intro">{es.skills.intro}</p>
+          <p class="section__note" data-reveal>
+            <span class="tag tag--draft" data-i18n="draft">{es.draft}</span>
+          </p>
+        </header>
+        <Skills />
+      </div>
+    </section>
+
+    <section class="section" id="sobre-mi" aria-labelledby="h-sobre-mi" data-section>
+      <div class="section__inner" data-section-inner>
+        <header class="section__head">
+          <h2 id="h-sobre-mi" data-reveal data-i18n="about.title">{es.about.title}</h2>
+          <p class="section__note" data-reveal>
+            <span class="tag tag--draft" data-i18n="draft">{es.draft}</span>
+          </p>
+        </header>
+        <About />
+      </div>
+    </section>
+
+    <section class="section" id="contacto" aria-labelledby="h-contacto" data-section>
+      <div class="section__inner" data-section-inner>
+        <header class="section__head">
+          <h2 id="h-contacto" data-reveal data-i18n="contact.title">{es.contact.title}</h2>
+          <p data-reveal data-i18n="contact.intro">{es.contact.intro}</p>
+          <p class="section__note" data-reveal>
+            <span class="tag tag--draft" data-i18n="draft">{es.draft}</span>
+          </p>
+        </header>
+        <Contact />
+      </div>
+    </section>
   </main>
 
   <!-- Suelo luminoso donde vive el gato, huellas y nodo de datos con el que juega. -->

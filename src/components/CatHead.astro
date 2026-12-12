@@ -7,8 +7,10 @@
 interface Props {
   whiskers?: boolean;
   closed?: boolean;
+  /** Capas de disfraz (solo el gato caminante): ocultas salvo la que indique data-costume en el caminante. */
+  costumes?: boolean;
 }
-const { whiskers = true, closed = false } = Astro.props;
+const { whiskers = true, closed = false, costumes = false } = Astro.props;
 ---
 
 <g class="cat__headgroup" data-cat-head data-origin="100 104">
@@ -53,6 +55,42 @@ const { whiskers = true, closed = false } = Astro.props;
   {
     whiskers && (
       <path class="cat__whiskers" d="M88 93 L 58 88 M88 97 L 59 101 M112 93 L 142 88 M112 97 L 141 101" />
+    )
+  }
+  {
+    costumes && (
+      <g class="cat-costumes" aria-hidden="true">
+        {/* Datos y BI: visor con mini gráfico */}
+        <g class="cat-costume cat-costume--bi" data-costume-item="bi">
+          <path class="costume__line" d="M58 68 L 50 65 M142 68 L 150 65" />
+          <rect class="costume__glass" x="58" y="55" width="84" height="30" rx="11" />
+          <polyline class="costume__line costume__line--thin" points="66,78 76,72 86,75 96,65 106,69 116,61 126,64 134,58" />
+          <circle class="costume__lit" cx="134" cy="58" r="3" />
+        </g>
+        {/* Bases de datos y nube: casco con cilindro de BD */}
+        <g class="cat-costume cat-costume--db" data-costume-item="db">
+          <path class="costume__shell" d="M61 40 C 63 15 82 4 100 4 C 118 4 137 15 139 40 Z" />
+          <path class="costume__line" d="M53 41 H 147" />
+          <ellipse class="costume__line costume__line--thin" cx="100" cy="17" rx="10" ry="3.6" />
+          <path class="costume__line costume__line--thin" d="M90 17 V 30 C 90 33 110 33 110 30 V 17 M90 23.5 C 90 26.5 110 26.5 110 23.5" />
+        </g>
+        {/* Lenguajes y herramientas: auriculares y laptop */}
+        <g class="cat-costume cat-costume--code" data-costume-item="code">
+          <path class="costume__line" d="M52 70 C 50 4 150 4 148 70" />
+          <rect class="costume__shell" x="42" y="58" width="17" height="28" rx="7" />
+          <rect class="costume__shell" x="141" y="58" width="17" height="28" rx="7" />
+          <rect class="costume__shell" x="73" y="117" width="54" height="33" rx="4" />
+          <path class="costume__line costume__line--thin" d="M92 127 L 86 133.5 L 92 140 M108 127 L 114 133.5 L 108 140 M103 125 L 97 142" />
+          <path class="costume__shell" d="M62 150 H 138 L 145 157 H 55 Z" />
+        </g>
+        {/* IA aplicada a BI: antenas con chispa */}
+        <g class="cat-costume cat-costume--ai" data-costume-item="ai">
+          <path class="costume__line" d="M89 30 L 79 3 M111 30 L 121 3" />
+          <circle class="costume__lit" cx="79" cy="3" r="5" />
+          <circle class="costume__lit" cx="121" cy="3" r="5" />
+          <path class="costume__lit costume__spark" d="M138 -20 L 140.8 -11.8 L 149 -9 L 140.8 -6.2 L 138 2 L 135.2 -6.2 L 127 -9 L 135.2 -11.8 Z" />
+        </g>
+      </g>
     )
   }
 </g>

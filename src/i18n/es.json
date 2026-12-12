@@ -176,5 +176,129 @@
     "sqlTitle": "consulta_demo.sql",
     "sqlComment": "-- datos ficticios"
   },
-  "fakeShort": "Ficticio"
+  "fakeShort": "Ficticio",
+  "draft": "Borrador · por revisar",
+  "skills": {
+    "title": "Habilidades",
+    "intro": "Herramientas y prácticas con las que trabajo. Indico el nivel solo cuando no es mi día a día.",
+    "hint": "Pulsa una habilidad con flecha para ver dónde la usé.",
+    "where": "Dónde lo usé",
+    "levelLabel": "Nivel",
+    "groups": [
+      {
+        "title": "Datos y BI",
+        "items": [
+          {
+            "name": "Tableau: Cloud, Desktop, Prep, Next",
+            "where": "Más de 10 dashboards y KPI para distintos clientes."
+          },
+          {
+            "name": "ETL",
+            "where": "Flujos en Tableau Prep desde varias fuentes, cargados a BigQuery por capas."
+          },
+          {
+            "name": "Capa semántica"
+          },
+          {
+            "name": "Arquitectura bronce / plata / oro"
+          },
+          {
+            "name": "Power BI",
+            "level": "en aprendizaje"
+          }
+        ]
+      },
+      {
+        "title": "Bases de datos y nube",
+        "items": [
+          {
+            "name": "SQL",
+            "level": "básico-intermedio",
+            "dots": 2,
+            "where": "Extracción, adaptación y validación, incluidos servidores conectados a SAP."
+          },
+          {
+            "name": "BigQuery",
+            "where": "Carga por capas bronce, plata y oro."
+          },
+          {
+            "name": "Google Cloud",
+            "level": "básico",
+            "dots": 1
+          },
+          {
+            "name": "SAP",
+            "where": "Consulta de datos."
+          },
+          {
+            "name": "Salesforce y Data Cloud",
+            "level": "básico",
+            "dots": 1
+          }
+        ]
+      },
+      {
+        "title": "Lenguajes y herramientas",
+        "items": [
+          {
+            "name": "Python",
+            "level": "básico",
+            "dots": 1,
+            "where": "Script que convierte archivos a CSV y prepara su carga a BigQuery."
+          },
+          {
+            "name": "Excel",
+            "level": "intermedio",
+            "dots": 2,
+            "where": "Informes automatizados exportables a Excel."
+          },
+          {
+            "name": "Slack",
+            "where": "Coordinación con clientes y equipos en remoto."
+          },
+          {
+            "name": "Documentación de procesos"
+          }
+        ]
+      },
+      {
+        "title": "IA aplicada a BI",
+        "items": [
+          {
+            "name": "Tableau Knowledge",
+            "where": "Grafo semántico con reglas de negocio propias."
+          },
+          {
+            "name": "MCP",
+            "where": "Claude conectado a Tableau Cloud para consultar datos gobernados en lenguaje natural."
+          },
+          {
+            "name": "Claude / Claude Code",
+            "where": "Claude conectado a Tableau Cloud para consultar datos gobernados en lenguaje natural."
+          }
+        ]
+      }
+    ]
+  },
+  "about": {
+    "title": "Sobre mí",
+    "body": "Soy analista de datos y egresado de Ingeniería de Sistemas. Desde hace más de un año trabajo procesos de datos de punta a punta: extraigo, preparo y cargo datos por capas en la nube, y los convierto en dashboards con indicadores para equipos de negocio. Me interesa aplicar IA a la analítica para que consultar datos sea más simple y siga gobernado.",
+    "facts": [
+      "Disponibilidad inmediata",
+      "Remoto (LatAm) o Lima"
+    ],
+    "photoSlot": "Espacio reservado para una foto"
+  },
+  "contact": {
+    "title": "Contacto",
+    "intro": "¿Tienes un proyecto de datos o una vacante? Escríbeme por el canal que prefieras.",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "email": "Correo",
+    "emailFallback": "Activa JavaScript para ver el correo, o escríbeme por LinkedIn.",
+    "cv": "Descargar CV",
+    "cvHref": "/cv/CV%20Michael%20Jaramillo%20ES.pdf",
+    "cvNote": "PDF · español",
+    "external": "(se abre en una pestaña nueva)"
+  }
 }

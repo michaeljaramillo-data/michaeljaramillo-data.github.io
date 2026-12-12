@@ -1628,3 +1628,365 @@ html {
     display: block;
   }
 }
+
+/* ---------- Utilidad: texto solo para lectores de pantalla ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Habilidades: bento por grupo ---------- */
+.skills {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: start; /* cada tarjeta a la altura de su contenido */
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skill-card--0,
+.skill-card--3 {
+  grid-column: span 4;
+}
+.skill-card--1,
+.skill-card--2 {
+  grid-column: span 2;
+}
+/* Fila 2 invertida: la tarjeta ancha queda a la derecha. */
+.skill-card--2 {
+  grid-row: 2;
+}
+.skill-card--3 {
+  grid-column: 3 / span 4;
+  grid-row: 2;
+}
+
+.skill-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.skill-card__head h3 {
+  margin: 0;
+}
+.skill-card__icon {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.skill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #3a4352;
+  border-radius: 999px;
+  background: rgb(11 14 19 / 0.5);
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
+.skill__level {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+/* Habilidad con «Dónde lo usé»: botón. */
+.skill--btn {
+  align-items: center;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out);
+}
+.skill--btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .skill--btn:hover {
+    border-color: #6b7486;
+  }
+}
+.skill--btn[aria-expanded='true'] {
+  border-color: var(--accent);
+  background: rgb(207 224 92 / 0.08);
+}
+.skill__chev {
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-right: -0.2rem;
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s var(--ease-out);
+}
+.skill--btn[aria-expanded='true'] .skill__chev {
+  stroke: var(--accent);
+  transform: rotate(180deg);
+}
+
+/* Nivel con 3 puntos (texto accesible aparte). */
+.dots {
+  display: inline-flex;
+  align-self: center;
+  gap: 3px;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border: 1px solid #6b7486;
+  border-radius: 50%;
+}
+.dot.is-on {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* «Dónde lo usé»: una línea dentro de la tarjeta. */
+.where-area {
+  overflow: hidden;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--line);
+}
+.where-hint {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.where {
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.where + .where {
+  margin-top: 0.5rem;
+}
+.where__label {
+  margin-right: 0.35rem;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill--btn,
+  .skill__chev {
+    transition: none;
+  }
+}
+
+/* ---------- Sobre mí ---------- */
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(12rem, 22vw, 17rem);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+}
+.about__body {
+  max-width: 60ch;
+  font-size: clamp(1.05rem, 1.45vw, 1.25rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.about__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.about__fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid #4a5235;
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+.about__fact::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Hueco de la futura foto: lo ocupa el gato. */
+.about__photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  margin: 0;
+  border: 1px dashed #3a4352;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 42%, rgb(207 224 92 / 0.08), transparent 62%),
+    rgb(18 23 33 / 0.9);
+}
+.about__cat {
+  width: 52%;
+  height: auto;
+}
+
+/* ---------- Contacto ---------- */
+.contact__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contact__btn {
+  gap: 0.6rem;
+}
+.contact__icon {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.contact__addr:not(:empty) {
+  color: var(--text-muted);
+  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
+  font-size: 0.8rem;
+}
+.contact__cv {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 1.5rem;
+}
+.contact__cv-note,
+.contact__note {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.contact__note {
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 900px) {
+  .skills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .skill-card--0,
+  .skill-card--1,
+  .skill-card--2,
+  .skill-card--3 {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .skill-card--0,
+  .skill-card--3 {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .skills {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .skill-card--0,
+  .skill-card--3 {
+    grid-column: auto;
+  }
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .about__photo {
+    width: min(11rem, 55%);
+    order: -1;
+  }
+  /* En pantallas estrechas el correo se ve al pulsar; el botón solo muestra «Correo». */
+  .contact__addr {
+    display: none;
+  }
+}
+
+/* ---------- Disfraces del gato caminante (Habilidades) ---------- */
+/* Viven dentro de la cabeza del mismo gato: heredan el filtro #cat-rim (contorno lima)
+   y giran con la cabeza. Solo se ve el que indique data-costume en el caminante. */
+.cat-costume {
+  opacity: 0;
+  transform: translateY(6px) scale(0.9);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.22s var(--ease-out),
+    transform 0.22s var(--ease-out);
+}
+.cat-walker[data-costume='bi'] .cat-costume--bi,
+.cat-walker[data-costume='db'] .cat-costume--db,
+.cat-walker[data-costume='code'] .cat-costume--code,
+.cat-walker[data-costume='ai'] .cat-costume--ai {
+  opacity: 1;
+  transform: none;
+}
+.costume__line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.costume__line--thin {
+  stroke-width: 2.4;
+}
+.costume__shell {
+  fill: #0b0e13;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.costume__glass {
+  fill: rgb(207 224 92 / 0.16);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.costume__lit {
+  fill: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-costume {
+    transition: none;
+  }
+}
